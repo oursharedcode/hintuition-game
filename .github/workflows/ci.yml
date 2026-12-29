@@ -1,0 +1,58 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Lint, format, typecheck, test, IP-term and colour checks, and a client build (T-0.4); and,
+# as its own job, the support-rails drift check against the site (T-4.3).
+name: CI
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run check:colors
+      # The build fails without the room server's address (vite.config.ts).
+      - run: npm run build
+        env:
+          VITE_API_URL: https://hintuition-api.oursharedcode.com
+
+  # The ways to give that the site also shows must match it (T-4.3, HN-SUP-4). The site repo is
+  # public: only its two files with rails are checked out, read-only, and read as text.
+  support-rails:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: oursharedcode/oursharedcode.github.io
+          path: site
+          persist-credentials: false
+          sparse-checkout: |
+            /content.mjs
+            /index.html
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm run check:support
+        env:
+          SITE_REPO: site

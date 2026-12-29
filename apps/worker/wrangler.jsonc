@@ -1,0 +1,45 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Hintuition room server (D-5): one Worker, one Durable Object per room.
+// Deployed by .github/workflows/deploy-worker.yml to hintuition-api.oursharedcode.com (D-12).
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "hintuition-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+  // The bots' word data (BOTS §1), for the room alone. Every request goes to the Worker's code
+  // first, so nobody can fetch a file of it by its URL.
+  "assets": { "directory": "./assets", "binding": "ASSETS", "run_worker_first": true },
+  "durable_objects": {
+    "bindings": [
+      { "name": "ROOM", "class_name": "RoomDO" },
+      // One per hashed IP: the room creation limit (HN-NET-4).
+      { "name": "LIMITER", "class_name": "RateLimiterDO" },
+      // One instance: the visitor counter's daily totals (D-34).
+      { "name": "STATS", "class_name": "StatsDO" },
+    ],
+  },
+  // SQLite-backed Durable Objects: the only kind the Free plan allows (HN-NET-1).
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["RoomDO"] },
+    { "tag": "v2", "new_sqlite_classes": ["RateLimiterDO"] },
+    { "tag": "v3", "new_sqlite_classes": ["StatsDO"] },
+  ],
+  // IP_SALT keys the IP hash, and the deploy makes a new one each time. STATS_PASSWORD opens the
+  // stats page (D-39): the owner sets it once with `wrangler secret put STATS_PASSWORD`, every
+  // later deploy keeps it, and a deploy without it fails. Locally both are in .dev.vars.
+  "secrets": { "required": ["IP_SALT", "STATS_PASSWORD"] },
+  "vars": {
+    // WebSocket and fetch Origin allow-list (HN-NET-3). Dev ports per D-13, by both names: Vite
+    // binds 127.0.0.1, so the page it prints has that Origin.
+    "ALLOWED_ORIGINS": "https://www.oursharedcode.com,http://localhost:5230,http://localhost:5233,http://127.0.0.1:5230,http://127.0.0.1:5233",
+  },
+  // The custom domain is the only door: no workers.dev or preview address (D-12, T-5.4).
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "hintuition-api.oursharedcode.com", "custom_domain": true }],
+  // No stored logs: they would keep each visitor's address for up to 7 days (D-34, HN-NFR-5).
+  // `wrangler tail` still shows a crash live.
+  "observability": { "enabled": false },
+  // Local ports (D-13).
+  "dev": { "ip": "127.0.0.1", "port": 5231, "inspector_port": 5232 },
+}

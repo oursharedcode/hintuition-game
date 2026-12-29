@@ -1,0 +1,29 @@
+/* SPDX-License-Identifier: AGPL-3.0-only
+ *
+ * The only file allowed to name colours (D-2, HN-UI-2; enforced by scripts/check-colors.mjs).
+ * Tailwind's whole default palette is switched off, so only these classes exist:
+ * bg-blue, text-orange, border-ink, bg-paper, and their opacity forms (bg-blue/10 …).
+ */
+@theme {
+  --color-*: initial;
+  --color-blue: #2563eb; /* Team Blue */
+  --color-orange: #ea580c; /* Team Orange */
+  --color-ink: #1f2937; /* text, outlines, trap */
+  --color-heart: #d6336c; /* the Support heart alone (D-24) */
+  --color-paper: #ffffff; /* the page; not counted as a colour */
+
+  /* The fireworks of a Christmas 2026 win alone (D-33): `.xmas-sky` in index.css hands them to
+     components/Fireworks.tsx, and nothing else may use them. */
+  --color-spark-1: #ff4d4d;
+  --color-spark-2: #ffd23f;
+  --color-spark-3: #3ddc84;
+  --color-spark-4: #4dd2ff;
+  --color-spark-5: #b98cff;
+  --color-spark-6: #ff6ec7;
+
+  /* No Chinese, Japanese or Korean font is named: the browser picks one by the text's `lang`,
+     and a named one would draw all three in its own letter shapes. */
+  --font-sans:
+    system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', 'Noto Sans Tamil',
+    'Noto Sans Hebrew', sans-serif;
+}

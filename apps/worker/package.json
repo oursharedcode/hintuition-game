@@ -1,0 +1,22 @@
+{
+  "name": "worker",
+  "version": "0.0.1",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "types": "wrangler types",
+    "test": "vitest run",
+    "gate2": "node scripts/gate2.mjs",
+    "play:bots": "node scripts/play-bots.mjs",
+    "typecheck": "wrangler types && tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@hintuition/shared": "*"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "^1.11.3",
+    "wrangler": "^4.171.1"
+  }
+}

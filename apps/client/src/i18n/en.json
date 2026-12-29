@@ -1,0 +1,371 @@
+{
+  "app": {
+    "name": "Hintuition",
+    "tagline": "Two teams. One-word hints. Find your words, avoid the trap."
+  },
+  "socket": {
+    "idle": "Not connected.",
+    "connecting": "Connecting…",
+    "open": "Connected.",
+    "waiting": "Connection lost. Trying again in {{seconds}} s…",
+    "closed": {
+      "replaced": "This room is open in another tab or on another device.",
+      "expired": "This room closed after two hours with no play.",
+      "kicked": "The host removed you from this room.",
+      "unknown-room": "There is no room with this code.",
+      "bad-token": "This device can no longer rejoin that room.",
+      "room-full": "This room is full.",
+      "left": "You left the room."
+    }
+  },
+  "api": {
+    "network": "The room server cannot be reached.",
+    "rate-limited": "Too many new rooms from here. Try again in {{minutes}} min.",
+    "other": "Something went wrong ({{code}})."
+  },
+  "home": {
+    "name": "Type your name",
+    "create": "Create room",
+    "code": "Room code",
+    "join": "Join",
+    "practice": "Practice with bots",
+    "practiceNote": "English words only for now.",
+    "practiceAs": "Choose your role to start:",
+    "practiceRole": {
+      "hinter": "Hinter",
+      "guesser": "Guesser"
+    },
+    "player": "Player",
+    "language": "Language",
+    "needName": "Type your name first.",
+    "badCode": "A room code has five letters, with no vowels."
+  },
+  "room": {
+    "title": "Room {{code}}",
+    "away": "{{name}} (away)",
+    "botFor": "{{name}} (bot)",
+    "leave": "Leave",
+    "sound": "Sound",
+    "hurray": "Hurray!"
+  },
+  "lobby": {
+    "invite": "Invite players",
+    "qr": "QR code of the join link",
+    "copy": "Copy link",
+    "copied": "Link copied",
+    "share": "Share",
+    "team": {
+      "blue": "Blue",
+      "orange": "Orange"
+    },
+    "role": {
+      "hinter": "Hinter",
+      "guesser": "Guessers"
+    },
+    "takeSeat": "Sit here",
+    "addBot": "Add bot",
+    "bot": "Bot · {{level}}",
+    "sit": {
+      "blue": {
+        "hinter": "Sit as Blue Hinter",
+        "guesser": "Join the Blue Guessers"
+      },
+      "orange": {
+        "hinter": "Sit as Orange Hinter",
+        "guesser": "Join the Orange Guessers"
+      }
+    },
+    "you": "(you)",
+    "leaveSeat": "Stand up",
+    "unseated": "No seat yet",
+    "move": "Move to…",
+    "movePlayer": "Move {{name}}",
+    "target": {
+      "blue": {
+        "hinter": "Blue Hinter",
+        "guesser": "Blue Guesser"
+      },
+      "orange": {
+        "hinter": "Orange Hinter",
+        "guesser": "Orange Guesser"
+      }
+    },
+    "remove": "Remove",
+    "removePlayer": "Remove {{name}}",
+    "settings": "Settings",
+    "board": "Board",
+    "boardSize": {
+      "4x5": "20 cards (4×5)",
+      "5x5": "25 cards (5×5)"
+    },
+    "wordLang": "Word language",
+    "beta": "beta",
+    "improveList": "Help improve this list",
+    "theme": "Theme",
+    "secondTheme": "Second theme",
+    "allWords": "All words",
+    "themes": {
+      "animals": "Animals",
+      "plants": "Plants",
+      "food": "Food",
+      "home": "Home",
+      "body": "Body and clothes",
+      "jobs": "Jobs",
+      "places": "Places",
+      "transport": "Transport",
+      "earth": "Earth and sky",
+      "science": "Science",
+      "arts": "Art and music",
+      "sport": "Sport and play",
+      "tales": "Tales and fantasy",
+      "christmas26": "Christmas26"
+    },
+    "difficulty": "Difficulty",
+    "difficulties": {
+      "easy": "Easy",
+      "normal": "Normal",
+      "hard": "Hard"
+    },
+    "difficultyHelp": {
+      "easy": "Easy: each team’s words have more in common.",
+      "normal": "Normal: the words are shared out at random.",
+      "hard": "Hard: words that go together are split between the teams."
+    },
+    "botLevel": "Bot level",
+    "botLevels": {
+      "easy": "Easy",
+      "normal": "Normal",
+      "hard": "Hard"
+    },
+    "hintSec": "Hint timer",
+    "guessSec": "Guess timer",
+    "timerOff": "Off",
+    "timerSeconds": "{{seconds}} s",
+    "christmas": "Christmas 2026 · New Year 2027",
+    "start": "Start game",
+    "waitForHost": "The host starts the game.",
+    "error": {
+      "seat-taken": "That seat is taken.",
+      "team-full": "That team already has five Guessers.",
+      "bot-guesser": "A bot is guessing for that team.",
+      "human-guessers": "People are guessing for that team.",
+      "no-bots": "Bots play only in English for now.",
+      "not-host": "Only the host can do that.",
+      "game-running": "The game is already running.",
+      "no-such-player": "That player has left.",
+      "bad-hinters": "Each team needs a Hinter.",
+      "no-guesser": "Each team needs at least one Guesser.",
+      "too-many-guessers": "A team can have at most five Guessers.",
+      "mixed-guessers": "A bot Guesser cannot share a team’s guessing.",
+      "no-human": "At least one seat must be a person."
+    }
+  },
+  "howto": {
+    "title": "How to play",
+    "detail": "In detail",
+    "shots": {
+      "lobby": "The Lobby: each team takes a Hinter and Guessers, and the host starts the game.",
+      "hinter": "The Hinter sees the map, types one word and sets the number.",
+      "guesser": "A Guesser sees the hint, picks a card and reveals it.",
+      "board": "A TV or laptop can show the board to the whole room.",
+      "end": "The end: the whole map is shown, with every hint of the game."
+    },
+    "idea": {
+      "title": "The idea",
+      "text": "Two teams, Blue and Orange, race to find their own words on a shared board.\nSit down as the Hinter, and your phone shows whose card each one is. Sit down as a Guesser, and you pick the cards. All you have to go by is the Hinter’s hint: a word with a number after it."
+    },
+    "board": {
+      "title": "The board",
+      "size": "A grid of word cards: 20 (4×5) or 25 (5×5). Hidden among them are:",
+      "team": "Blue cards ▲ and Orange cards ■. The team with one card more goes first.",
+      "neutral": "Neutral cards, which belong to nobody.",
+      "trap": "A single trap ✕, the card that costs your team the whole game.",
+      "map": "Look at a Guesser’s phone or the TV, and every card is plain until it is revealed. A Hinter’s phone shows the map: the same cards, already in their colours."
+    },
+    "turn": {
+      "title": "A turn",
+      "hint": "The Hinter types a hint, such as “ocean · 2”. Read it like this: think of the sea, and look for two cards.",
+      "refused": "The game won’t take two words, a word from a card not yet revealed, or a part of such a word.",
+      "guess": "The Guessers talk it over and reveal cards one at a time.",
+      "own": "Your turn goes on only while the cards you pick are your own.",
+      "trap": "The trap ends the whole game, and the other team wins it.",
+      "other": "With one of their cards you lose the turn and take their counter down by one; with a neutral card you lose just the turn.",
+      "limit": "The screen shows your guesses left beside the hint: one for each card it is about, and a spare for any hint your team has had so far. Instead of any guess but the first, you may tap “End turn”."
+    },
+    "winning": {
+      "title": "Winning",
+      "left": "At the top of the screen, “▲ 7 ■ 8” counts the cards each team has left. A number goes down whenever a card of that team is revealed, no matter by whom.",
+      "text": "Bring yours to 0 to win, and keep off the trap: it hands the game to the other team."
+    },
+    "bots": {
+      "title": "Playing with bots",
+      "text": "Any seat can be a bot. Bots think in word associations they learned from lots of text, so their hints can be quite literal. Easy bots play safe and slow; Hard bots link more cards and take more risks. In Practice you play with a bot partner against a bot team."
+    },
+    "tips": {
+      "title": "Good hints",
+      "safe": "Aim for a word that fits your cards and fits nothing dangerous, the trap above all.",
+      "risk": "Bigger numbers are faster but riskier.",
+      "quiet": "Once your hint is sent, be a statue: a smile or a sigh would be a second hint."
+    }
+  },
+  "board": {
+    "host": "Host: {{name}}",
+    "scan": "Scan the code with your phone to join.",
+    "full": "This room already has three Board screens."
+  },
+  "tv": {
+    "code": "Room code",
+    "hint": "Type the room code",
+    "open": "Open TV",
+    "steps": {
+      "title": "How to open on a TV:",
+      "phone": "On your phone:",
+      "create": "Create a room and see the room code.",
+      "tv": "On your TV browser:",
+      "go": "Go to {{address}}",
+      "type": "Type the room code in the TV code box.",
+      "press": "Press the “Open TV” button."
+    }
+  },
+  "credits": {
+    "title": "Credits",
+    "back": "Back",
+    "licence": "Hintuition is free software under the GNU AGPL, version 3.",
+    "source": "Source code",
+    "libraries": "Libraries we use",
+    "data": "Word data we use",
+    "sounds": "Sounds we use"
+  },
+  "support": {
+    "open": "Support Author",
+    "title": "Support Author",
+    "close": "Close",
+    "scan": "Scan to see ways to give",
+    "panelQr": "QR code that opens the Support Author sheet on your phone",
+    "copyPayId": "Copy PayID",
+    "copyAddress": "Copy address",
+    "copied": "Copied",
+    "selected": "Selected: copy it",
+    "voluntary": "A voluntary gift, one time: nothing is owed and nothing unlocks. You pay on their site, or in your own wallet or bank app, not in this game.",
+    "payid": {
+      "note": "In Australia",
+      "hint": "In your bank app, choose to pay a PayID, paste this address, and enter any amount. Your bank shows the account name before you confirm."
+    },
+    "sponsors": {
+      "open": "Open GitHub Sponsors",
+      "hint": "Choose a one-time tier."
+    },
+    "lightning": {
+      "note": "Any Lightning wallet",
+      "open": "Open in wallet",
+      "qr": "QR code",
+      "hint": "Scan the code with your wallet app, or copy the address into it."
+    },
+    "kofi": "Support me on Ko-fi",
+    "paypal": {
+      "hint": "A one-time gift of US$20, by PayPal or card."
+    }
+  },
+  "game": {
+    "left": "{{count}} left",
+    "leftLabel": {
+      "blue_one": "Blue has {{count}} card left",
+      "blue_other": "Blue has {{count}} cards left",
+      "orange_one": "Orange has {{count}} card left",
+      "orange_other": "Orange has {{count}} cards left"
+    },
+    "turn": {
+      "blue": "Blue’s turn",
+      "orange": "Orange’s turn"
+    },
+    "phase": {
+      "hint": "Hinting",
+      "guess": "Guessing"
+    },
+    "you": {
+      "blue": {
+        "hinter": "You: Blue Hinter",
+        "guesser": "You: Blue Guesser"
+      },
+      "orange": {
+        "hinter": "You: Orange Hinter",
+        "guesser": "You: Orange Guesser"
+      },
+      "none": "You are watching"
+    },
+    "board": "The board",
+    "card": {
+      "blue": "{{word}}, Blue",
+      "orange": "{{word}}, Orange",
+      "neutral": "{{word}}, neutral",
+      "trap": "{{word}}, the trap",
+      "notFound": "{{label}}. Not found",
+      "picked": "{{label}}. Picked by {{names}}"
+    },
+    "timer": "{{seconds}} s left",
+    "hint": "Hint",
+    "hintFrom": {
+      "blue": "Blue’s hint",
+      "orange": "Orange’s hint"
+    },
+    "hintLine": "{{word}} · {{count}}",
+    "guessesLeft_one": "{{count}} guess left",
+    "guessesLeft_other": "{{count}} guesses left",
+    "hintWord": "Hint word",
+    "count": "Number",
+    "less": "One less",
+    "more": "One more",
+    "send": "Send",
+    "unknownWord": "Your bot teammate doesn’t know this word.",
+    "sendAnyway": "Send anyway",
+    "reveal": "Reveal selected",
+    "endTurn": "End turn",
+    "pickFirst": "Tap a card to pick it, then reveal it.",
+    "waitHint": {
+      "blue": "Waiting for Blue’s hint…",
+      "orange": "Waiting for Orange’s hint…"
+    },
+    "waitGuess": {
+      "blue": "Blue is guessing…",
+      "orange": "Orange is guessing…"
+    },
+    "won": {
+      "blue": {
+        "all-found": "Blue wins: all their words found.",
+        "trap": "Blue wins: Orange revealed the trap."
+      },
+      "orange": {
+        "all-found": "Orange wins: all their words found.",
+        "trap": "Orange wins: Blue revealed the trap."
+      }
+    },
+    "log": "History",
+    "aimedAt": "Aimed at: {{cards}}",
+    "playAgain": "Play again",
+    "swapTeams": "Swap teams",
+    "share": "Share the game",
+    "waitRematch": "Waiting for the host to start a new game.",
+    "takeover": "Let a bot play for {{name}}",
+    "noHints": "No hints yet.",
+    "error": {
+      "empty": "Type a hint word.",
+      "has-space": "The hint must be one word, with no spaces.",
+      "too-long": "That hint is too long.",
+      "has-digit": "The hint cannot contain digits.",
+      "bad-char": "Use letters only, with a hyphen or apostrophe between them at most.",
+      "same-as-card": "The hint cannot be a word on the board: {{word}}.",
+      "contains-card": "The hint cannot contain a word on the board: {{word}}.",
+      "inside-card": "The hint cannot be part of a word on the board: {{word}}.",
+      "game-over": "The game is over.",
+      "wrong-phase": "That cannot be done right now.",
+      "bad-count": "The number must be from 1 to 9.",
+      "bad-card": "That card is not on the board.",
+      "already-revealed": "That card is already revealed.",
+      "no-reveal-yet": "Reveal at least one card before ending the turn.",
+      "not-your-team": "It is the other team’s turn.",
+      "wrong-role": "That is not your role’s move.",
+      "not-seated": "Only seated players can play.",
+      "no-game": "No game is running."
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "name": "review-sheets",
+  "version": "0.0.1",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "scripts": {
+    "make": "node src/make.ts",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@hintuition/shared": "*",
+    "@playwright/test": "^1.66.0"
+  }
+}

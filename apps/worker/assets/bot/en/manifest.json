@@ -1,0 +1,20 @@
+{
+  "language": "en",
+  "words": 21247,
+  "unsaid": 2169,
+  "names": 1183,
+  "cards": 513,
+  "dimension": 128,
+  "neighbours": 1500,
+  "sources": {
+    "fastText": "cc.en.300.vec.gz (2019-01-18), the first 200,000 rows",
+    "LDNOOBW": "file en, commit 4638b97 (2020-07-13)",
+    "WordNet": "3.0, through NLTK 3.9.1"
+  },
+  "sha256": {
+    "vocab.txt": "2a302d18a2b19a74bd0682106dfdfa4a10ec4f3f0bc4d50132b71024bc4061cb",
+    "unsaid.txt": "1d1d10a45217665bd02fd48e1d3ed7b9860a984afd03dd25d5a57518c5c4396d",
+    "vectors.i8": "d0aa586662c6d3141dd1aae3e29fda876088da0cc77b14b2928439eac2d5f713",
+    "neighbours.bin": "77ab02abec4d69673e05f4226c1ae14198c6aab82d9fe00af41d8f1ca46dc655"
+  }
+}

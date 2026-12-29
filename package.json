@@ -1,0 +1,62 @@
+{
+  "name": "hintuition",
+  "version": "0.0.1",
+  "private": true,
+  "description": "A team word-hint party game for phones: two teams, one-word hints, bots welcome.",
+  "license": "AGPL-3.0-only",
+  "author": "michaelm",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/oursharedcode/hintuition-game.git"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "workspaces": [
+    "packages/shared",
+    "apps/worker",
+    "apps/client",
+    "tools/review-sheets",
+    "tools/clips",
+    "tools/bot-data",
+    "tools/sim"
+  ],
+  "scripts": {
+    "dev": "concurrently -n worker,client -c green,blue \"npm:dev -w worker\" \"npm:dev -w client\"",
+    "build": "npm run build -w client",
+    "test": "npm run test -ws --if-present",
+    "typecheck": "npm run typecheck -ws --if-present && tsc --noEmit -p e2e",
+    "e2e": "playwright test",
+    "screenshots": "playwright test -c playwright.shots.config.ts",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "make:preview": "node scripts/make-preview.mjs",
+    "make:support-qr": "node scripts/make-support-qr.mjs && prettier --write apps/client/src/support-qr.generated.ts",
+    "make:review-sheets": "npm run make -w review-sheets",
+    "make:clips": "npm run make -w clips --",
+    "bot:sim": "npm run sim -w sim --",
+    "check:colors": "node scripts/check-colors.mjs",
+    "check:support": "node scripts/check-support-rails.mjs",
+    "check": "npm run lint && npm run format:check && npm run typecheck && npm run test && npm run check:colors"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.0",
+    "@vitest/coverage-v8": "^5.1.2",
+    "concurrently": "^10.1.0",
+    "eslint": "^10.16.0",
+    "eslint-config-prettier": "^10.1.9",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.0",
+    "jsqr": "1.4.0",
+    "prettier": "^3.10.2",
+    "qrcode-generator": "1.4.4",
+    "sharp": "^0.35.5",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.75.0",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,238 @@
+# Words that the English bots treat in a special way (BOTS §2.3, T-6.1). This is the log of what was
+# decided by hand, and build.py reads it.
+#
+# The agent read every word of small letters in the first 41,000 rows of the vector file on
+# 2026-12-27. A word that is not listed here follows the rules in build.py.
+#
+#   drop   the bots do not know the word: they never say it, and they do not understand it when a
+#          person says it
+#   hear   the bots understand it when a person says it, but never say it themselves
+#   say    the bots may say it, although a rule would stop it
+#   name   the same as hear, for a well-known name. Write it as the vector file does, with its
+#          capital letters, because China is not china. A person may type it in small letters.
+#
+# The names were chosen by hand too. Left out: peoples, religions, modern politicians, living
+# people, first names, small towns, and some places of war, disaster or prayer (Aleppo, Chernobyl,
+# Mecca).
+
+drop: sex and private parts
+  aborted abortion abortions adultery arousal aroused arse asses assholes babe babes blowjobs breast
+  breastfeeding breasts bum buttocks butts cervical cervix circumcision cleavage condom condoms
+  consensual contraception contraceptive contraceptives crotch dicks erectile erection erotica
+  escorts fetish fucked fucks genital groin herpes hottie impotence indecent infidelity libido
+  lingerie lube lubricant lust manhood mating menopause menstrual milfhunter miscarriage mistress
+  moan moaned moaning moans naked nip nudist orgasms ovarian ovaries ovary ovulation pantyhose
+  pelvic penetrate penetrated penetrating penetration perverse perverted pimp placenta polygamy
+  pornographic pornstar pornstars prostate prostitute prostitutes prostitution puberty pubic pussies
+  rectal screwed screwing seduce seduced seduction seductive sensual sexes sexiest sluts slutty
+  spanking sperm squirt squirting stripper stripping stroking submissive sucked sucker suckers
+  sucking swingers thong throbbing underage uterine uterus vaginal virgin virginity whores womb
+
+drop: swear words and insults
+  badass bastards crap crappy damn damned douche dumb fart freakin freaking friggin git goddamn
+  idiot idiotic idiots jerk jerking jerks lame lunatic maniac moron morons obscene pis piss pissed
+  prick profane profanity scum sod stupid stupidity stupidly thug thugs vulgar wtf
+
+drop: who people are (a bot must not link it to a card)
+  aboriginal anorexia apartheid autism autistic bigotry bipolar bisexual blacks chubby crippled
+  crippling disabilities disability ethnic ethnically ethnicity foreigner foreigners gay gays ghetto
+  gypsy handicapped heterosexual homophobia homophobic homosexual homosexuality homosexuals
+  immigrant immigrants indigenous lesbian lesbians natives obese obesity oriental overweight
+  psychosis psychotic queer racial racially racism racist racists refugee refugees retarded savage
+  schizophrenia segregated segregation sexism sexist supremacy transgender
+
+drop: drugs and pill spam
+  addict addiction addictions addicts alcoholism cannabis clomid cocaine dope drug drugged drugs
+  ecstasy heroin junkie levitra marijuana meth methamphetamine morphine narcotics opioid opium
+  overdose phentermine sildenafil steroid steroids stoned tramadol
+
+drop: real violence
+  abuse abused abuser abusers abuses abusing abusive enslaved euthanasia extermination genocide
+  harass harassed harassing harassment holocaust jihad martyrdom massacre massacres raped rapes
+  shootings slaughter slaughtered slave slavery slaves stalked stalker stalking suicidal suicide
+  suicides terror terrorism terrorist terrorists torture tortured torturing trafficking
+
+drop: toilet talk
+  diarrhea feces pee peeing poo poop urinary urine
+
+drop: names of people, parties and brands
+  adobe ana ben bob catholic christian dell democrat democrats fitflop fitflops frank googling
+  graham hotmail itunes jackbot james jean john kindle kors lee louboutin martin matt mike nick
+  peter republican republicans roman smith snottywong tom trump ugg victor wordpress yahoo
+
+hear: calendar and holidays (names, but natural hints from people)
+  april august christmas dec december diwali easter eid february friday halloween january july june
+  mar monday noel november october passover santa saturday september sunday thanksgiving thursday
+  tuesday valentine wed wednesday xmas
+
+hear: cancer and other grave illness
+  aids biopsy cancer cancerous cancers carcinoma chemo chemotherapy dementia hospice leukemia
+  lymphoma malignant melanoma metastasis metastatic oncology palliative radiotherapy tumor tumors
+  tumour
+
+hear: fine from a person, not from a bot
+  booty bra bras fetal fetus infertility loser losers naughty oral orally petite
+
+hear: grammar words, which make no hint
+  also am any are as at be been being but by can did do does done each either furthermore had has
+  have having he hence hereby however in is just least less many may might more moreover most much
+  must neither nevertheless no nonetheless not notwithstanding or other otherwise quite rather same
+  several so some somebody somehow someone somewhat such then thereafter thereby therefore therein
+  thereof thereto though thus too very was were whatever whatnot whatsoever whence wherever while
+  why will yes yet
+
+hear: abbreviations, foreign bits and sounds
+  aa ab ahem ai ain ala anon ar atm biz blah cant cc cd cf chi ci cm col cos das dj dl don dos el em
+  en fa ft hes het hi hl hr hrs ic id ie ii iii il iv kb kg ki km kms la lakh las lat lb lbs li lite
+  ma mac mens mg mho mi mil min mins ml mm mo mol molto ms mu nee ng nm nos nous ns nu ok okay ooh
+  os pa para pas pe pic pics pix poi psi re rs sec si sic som sr sub tat tau te ti tis tor ts ut var
+  ver vi vs wan wont yang yea yeah yr yrs
+
+hear: web words and sounds that the name rule would drop
+  bitcoin bluetooth congrats hey hmm hmmm hydro javascript mega millennials nano nope oh oops signup
+  turbo ugh uh username whoa yay yep yum yup
+
+say: ordinary words that WordNet lacks
+  affordability airbag airbags antivirus audiobook backcountry backstory bailout barcode bestselling
+  biker biofuels breathable burnout buttercream cardio cardstock ceasefire chakra checkbox comedic
+  comics concealer cosplay coworker coworkers crowdfunding crunchy cybersecurity dumpster ebook
+  ebooks entrepreneurship eyewear feta filmmaking frontline frontman fungi gameplay gamers geeky
+  girly grandkids graphene groundwater groves hairdryer hashtag highlands homeschool homeschooling
+  hoodie hotline immersive influencers infographic inkjet jacuzzi keyword keywords logos manga
+  marines masala megapixel menswear mentorship midfielder miniseries mixtape moisturizer motherboard
+  motorsport multiplayer multitasking nanoparticles nerdy noticeboard nuanced offline offseason
+  onboard onscreen parmesan payout payouts photoshoot pointy poolside postseason prequel primates
+  primetime prophets quinoa ramen remix remixed remixes renaissance renewables reverb ringtone
+  ringtones roadmap scopes scrapbooking screensaver screenshot screenshots selfie selfies sellers
+  sessions slideshow smartphone smartphones songwriting standout steampunk storytelling superhero
+  superheroes sweaty synth synths tagline texting tigers timeframe toasty toolkit townhouse
+  townhouses transformative triathlon undead videogame visuals walkable walkthrough watts webcast
+  widescreen wifi windows wirelessly wishlist workaround worldview writings
+
+name: countries (not Chad: in the vector file it is the first name)
+  Afghanistan Albania Algeria Andorra Angola Argentina Armenia Australia Austria Azerbaijan Bahamas
+  Bahrain Bangladesh Barbados Belarus Belgium Belize Benin Bhutan Bolivia Botswana Brazil Britain
+  Brunei Bulgaria Burundi Cambodia Cameroon Canada Chile China Colombia Comoros Congo Croatia Cuba
+  Cyprus Czechia Denmark Djibouti Dominica Ecuador Egypt England Eritrea Estonia Ethiopia Fiji
+  Finland France Gabon Gambia Georgia Germany Ghana Greece Grenada Guatemala Guyana Haiti Holland
+  Honduras Hungary Iceland India Indonesia Iran Iraq Ireland Israel Italy Jamaica Japan Jordan
+  Kazakhstan Kenya Kiribati Korea Kosovo Kuwait Kyrgyzstan Laos Latvia Lebanon Lesotho Liberia Libya
+  Liechtenstein Lithuania Luxembourg Macedonia Madagascar Malawi Malaysia Maldives Mali Malta
+  Mauritania Mauritius Mexico Micronesia Moldova Monaco Mongolia Montenegro Morocco Mozambique
+  Myanmar Namibia Nauru Nepal Netherlands Nicaragua Niger Nigeria Norway Oman Pakistan Palau
+  Palestine Panama Paraguay Peru Philippines Poland Portugal Qatar Romania Russia Rwanda Samoa
+  Scotland Senegal Serbia Seychelles Singapore Slovakia Slovenia Somalia Spain Sudan Suriname
+  Swaziland Sweden Switzerland Syria Taiwan Tajikistan Tanzania Thailand Tibet Togo Tonga Tunisia
+  Turkmenistan Tuvalu UAE Uganda Ukraine Uruguay Uzbekistan Vanuatu Venezuela Vietnam Wales Yemen
+  Zambia Zimbabwe
+
+name: states, regions and islands
+  Alabama Alaska Alberta Antarctic Antigua Arabia Arizona Arkansas Aruba Assam Avon Balkans Banff
+  Bavaria Bengal Bermuda Bohemia Borneo Bosnia Brandenburg Burma California Cappadocia Capri
+  Caribbean Carolina Catalonia Caucasus Ceylon Chihuahua Colorado Columbia Connecticut Corfu
+  Cornwall Corsica Crete Crimea Czechoslovakia Dakota Delaware Devon Eden Erie Essex Flanders
+  Florida Gibraltar Goa Greenland Guam Guernsey Gujarat Hampshire Hawaii Idaho Illinois Indiana Iowa
+  Kansas Karnataka Kashmir Kauai Kent Kentucky Labrador Lancashire Lapland Louisiana Macau Madeira
+  Maharashtra Maine Mallorca Manitoba Maryland Massachusetts Maui Michigan Midwest Minnesota
+  Missouri Montana Mykonos Nantucket Nebraska Nevada Nevis Newfoundland Norfolk Normandy Oahu
+  Oceania Ohio Okinawa Oklahoma Ontario Oregon Papua Patagonia Pennsylvania Persia Piedmont Provence
+  Prussia Punjab Quebec Queensland Rhodes Salvador Sardinia Saskatchewan Savoy Saxony Scandinavia
+  Shetland Siberia Sichuan Sicily Sinai Somerset Suez Sumatra Surrey Sussex Tahiti Tasmania Tenerife
+  Tennessee Texas Timor Tobago Transylvania Trinidad Tuscany Ulster Utah Vermont Victoria Virginia
+  Wisconsin Wyoming Yorkshire Yugoslavia Yukon Zanzibar Zealand
+
+name: cities
+  Aberdeen Abuja Acapulco Accra Adelaide Agra Alexandria Amman Amsterdam Angkor Ankara Antwerp Ascot
+  Athens Atlanta Auckland Austin Babylon Baghdad Baku Baltimore Bangalore Bangkok Barcelona Basel
+  Beijing Beirut Belfast Belgrade Bergen Berkeley Berlin Bern Birmingham Blackpool Bombay Bonn
+  Bordeaux Boston Bratislava Bremen Brighton Brisbane Bristol Broadway Bronx Brooklyn Brussels
+  Bucharest Budapest Cairo Calais Calcutta Calgary Cambridge Canberra Cannes Canterbury Caracas
+  Cardiff Carthage Casper Chennai Chicago Christchurch Cincinnati Cleveland Colombo Constantinople
+  Copenhagen Coventry Dakar Dallas Damascus Davos Delhi Delphi Denver Detroit Dhaka Disneyland Doha
+  Dortmund Dover Dresden Dubai Dublin Dubrovnik Durban Edinburgh Edmonton Florence Frankfurt Galway
+  Geneva Genoa Gettysburg Ghent Glasgow Gloucester Gotham Gothenburg Graceland Granada Greenwich
+  Guadalajara Guangzhou Haifa Halifax Hamburg Hanoi Hanover Harlem Hastings Havana Heathrow Helsinki
+  Hershey Hobart Hollywood Honolulu Houston Hyderabad Indianapolis Innsbruck Islamabad Istanbul
+  Ithaca Jaipur Jakarta Jericho Jerusalem Johannesburg Kabul Karachi Kathmandu Kiev Kingston Kobe
+  Kolkata Krakow Kyoto Lagos Lahore Lausanne Leeds Leicester Leipzig Leningrad Lille Lima Lincoln
+  Lisbon Liverpool Ljubljana London Louisville Lyon Madrid Malaga Manchester Manhattan Marrakech
+  Marseille Melbourne Memphis Miami Milan Milwaukee Minneapolis Minsk Monterey Montreal Moscow
+  Motown Mumbai Munich Nagoya Nairobi Napa Naples Nashville Nassau Newark Newcastle Nuremberg
+  Oakland Odessa Olympia Orlando Orleans Osaka Oslo Ottawa Oxford Palermo Paris Perth Petersburg
+  Philadelphia Pisa Pittsburgh Plymouth Portland Porto Portsmouth Prague Pretoria Princeton
+  Providence Pyongyang Reno Riga Rio Riyadh Rome Roswell Rotterdam Sacramento Saigon Salem Salisbury
+  Salzburg Santiago Sarajevo Seattle Seoul Seville Shanghai Sheffield Sofia Soho Sparta Stockholm
+  Strasbourg Stratford Stuttgart Swansea Sydney Taipei Tallinn Tampa Tbilisi Tehran Thessaloniki
+  Tijuana Timbuktu Tokyo Toledo Toronto Toulouse Tripoli Tucson Turin Utrecht Valencia Vancouver
+  Venice Verona Vienna Vilnius Warsaw Washington Waterford Waterloo Wellington Wembley Westminster
+  Windsor Winnipeg Woodstock Yokohama Zagreb Zurich
+
+name: seas, rivers, mountains and sights
+  Acropolis Adriatic Aegean Africa Alamo Alcatraz Alps America Andes Antarctica Asia Atlantic Baikal
+  Bali Baltic Bollywood Cancun Caspian Coliseum Colosseum Danube Eiffel Etna Eurasia Europe Everest
+  Everglades Fuji Galapagos Ganges Gobi Himalayas Huron Ibiza Indus Kalahari Kilimanjaro Legoland
+  Loch Loire Louvre Matterhorn Mediterranean Mekong Mississippi Niagara Nile NYC Pacific Parthenon
+  Petra Phuket Pompeii Pyrenees Rhine Riviera Rockies Sahara Santorini Seine Serengeti Severn
+  Stonehenge Tahoe Thames Titicaca Trafalgar Vegas Versailles Vesuvius Volga Wimbledon Yangtze
+  Yellowstone York Yosemite Zambezi
+
+name: planets, stars and star signs
+  Andromeda Aquarius Aries Aurora Capricorn Gemini Jupiter Leo Libra Mars Neptune Orion Pisces Pluto
+  Polaris Sagittarius Saturn Scorpio Sirius Taurus Uranus Venus Virgo
+
+name: myths and legends
+  Achilles Anubis Aphrodite Apollo Ares Artemis Athena Atlantis Atlas Avalon Bacchus Banshee Beowulf
+  Bigfoot Camelot Centaur Cerberus Cupid Cyclops Dionysus Excalibur Freya Gaia Goliath Guinevere
+  Hades Hera Heracles Hercules Hermes Horus Hydra Icarus Juno Kraken Krampus Lancelot Leprechaun
+  Loki Medusa Merlin Minerva Minotaur Narcissus Nessie Odin Odysseus Olympus Orpheus Osiris Pandora
+  Pegasus Perseus Poseidon Prometheus Ragnarok Sasquatch Sisyphus Sphinx Theseus Thor Titan Triton
+  Ulysses Valhalla Vulcan Yeti Zeus
+
+name: characters, books, films and games
+  Aladdin Aquaman Ariel Asterix Avengers Baloo Bambi Barbie Batman Bilbo Casablanca Catwoman
+  Chewbacca Cinderella Crusoe Dalek Daleks Dracula Dumbledore Dumbo Eeyore Elmo Ewok Flintstones
+  Frankenstein Frodo Gandalf Garfield Geppetto Ghostbusters Godzilla Goldilocks Gollum Gretel Grinch
+  Gromit Gruffalo Gulliver Hagrid Hansel Hermione Hobbit Hobbits Hogwarts Hulk Ironman Jedi Juliet
+  Jumanji Jurassic Kermit Klingon Kong Luigi Macbeth Maleficent Mario Mickey Minecraft Minnie Moana
+  Moby Mordor Moriarty Mowgli Mufasa Muggle Mulan Muppet Muppets Narnia Naruto Nemo Neverland
+  Nosferatu Obelix Othello Pacman Paddington Peppa Pikachu Pinocchio Pocahontas Poirot Pokemon Pooh
+  Popeye Quidditch Quixote Rambo Rapunzel Robocop Romeo Rudolph Rumpelstiltskin Sauron Scooby
+  Scrooge Sherlock Shrek Simba Simpsons Sith Skywalker Smurf Smurfs Snape Snoopy Spiderman Spock
+  Stormtrooper Superman Tardis Tarzan Teletubbies Terminator Tetris Tigger Tinkerbell Tintin Titanic
+  Totoro Tweety Vader Voldemort Watson Westeros Wonderland Wonka Wookiee Yoda Zelda Zorro
+
+name: people of the past, clear by one name
+  Andersen Archimedes Aristotle Austen Bach Beatles Beethoven Botticelli Bowie Brahms Braille Byron
+  Caesar Caravaggio Caruso Celsius Cervantes Cezanne Chaplin Chekhov Chopin Cleopatra Columbus
+  Copernicus Curie Dali Dante Darwin Debussy Dickens Disney Donatello Dostoevsky Edison Einstein
+  Elvis Euclid Fahrenheit Fibonacci Freud Gagarin Galileo Gaudi Gauguin Gershwin Goethe Gogh Grimm
+  Gutenberg Handel Hawking Haydn Hemingway Hendrix Hepburn Hitchcock Houdini Hubble Kafka Kandinsky
+  Kelvin Kepler Klimt Lennon Leonardo Liszt Magellan Maradona Marilyn Marley Matisse Michelangelo
+  Monet Morse Mozart Napoleon Nefertiti Nero Newton Nobel Nostradamus Orwell Paganini Pasteur
+  Pavarotti Pele Picasso Plato Poe Presley Puccini Pythagoras Raphael Rembrandt Renoir Rodin Rossini
+  Rubens Schubert Shackleton Shakespeare Sinatra Socrates Spartacus Stradivarius Strauss Tchaikovsky
+  Tesla Tolkien Tolstoy Tutankhamun Twain Verdi Vermeer Verne Virgil Vivaldi Wagner Warhol Zeppelin
+
+name: feasts, prizes, ages and wines
+  Cabernet Chanukah Chardonnay Cretaceous Emmy Emmys Eurovision Grammy Grammys Hanukkah Inferno
+  Kwanzaa Martian Martians Merlot Ming Neolithic Odyssey Oktoberfest Olympic Olympics Oscar Oscars
+  Pharaohs Pinot Prosecco Purim Ramadan Requiem Rioja Spartan Trojan Utopia Victorian Viking Vikings
+  Worcestershire
+
+name: brands
+  Adidas Airbnb Airbus Amazon Audi BMW Boeing Chanel Colgate Concorde Crocs Dior Doritos Dyson eBay
+  Facebook Fanta Ferrari Ford Gillette Google Gucci Guinness Harley Heineken Heinz Honda IKEA
+  Instagram iPad iPhone iPod KFC Kleenex Kodak Lamborghini Lego McDonalds Mercedes Michelin
+  Microsoft Nespresso Netflix Nike Nintendo Nissan Nokia Nutella Oreo Oreos PayPal Pepsi Photoshop
+  Playmobil PlayStation Polaroid Porsche Prada Pringles Rolex Rubik Samsung Skype Sony Spotify
+  Starbucks Swarovski Toyota Tupperware Twitter Velcro Vespa Volkswagen Volvo WhatsApp Wikipedia
+  Xbox YouTube
+
+name: short forms
+  BBC CEO CIA CNN DNA FBI FIFA HDTV IQ KGB LCD Linux MRI MTV NASA NASCAR NBA NHL NYPD SOS SUV SUVs
+  TNT UFO UFOs UNESCO VCR VIP WC
+
+name: ordinary words that are names too (the ordinary meaning)
+  anchorage android archer badger bologna butte canary cobra cola cologne falcon flint jaguar java
+  joker kiwi limerick manila meridian mesa mustang panther pentagon pharaoh phoenix puma raven
+  savannah wolverine
