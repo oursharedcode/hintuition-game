@@ -19,7 +19,8 @@ import {
 } from './stats.ts';
 import type { StatsDay } from './stats-do.ts';
 
-const ORIGIN = 'http://localhost:5230';
+/** The site's, the only one on the allow-list that goes live (wrangler.jsonc). */
+const ORIGIN = 'https://www.oursharedcode.com';
 const PHONE =
   'Mozilla/5.0 (Linux; Android 16; Pixel 10) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Mobile Safari/537.36';
 const VISIT = { e: 'visit', lang: 'en', from: 'direct', screen: 'phone' };

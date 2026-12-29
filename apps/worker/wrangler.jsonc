@@ -29,9 +29,9 @@
   // later deploy keeps it, and a deploy without it fails. Locally both are in .dev.vars.
   "secrets": { "required": ["IP_SALT", "STATS_PASSWORD"] },
   "vars": {
-    // WebSocket and fetch Origin allow-list (HN-NET-3). Dev ports per D-13, by both names: Vite
-    // binds 127.0.0.1, so the page it prints has that Origin.
-    "ALLOWED_ORIGINS": "https://www.oursharedcode.com,http://localhost:5230,http://localhost:5233,http://127.0.0.1:5230,http://127.0.0.1:5233",
+    // WebSocket and fetch Origin allow-list, comma-separated (HN-NET-3). The site alone, because
+    // this is what goes live: `npm run dev` puts the dev addresses in its place (D-47).
+    "ALLOWED_ORIGINS": "https://www.oursharedcode.com",
   },
   // The custom domain is the only door: no workers.dev or preview address (D-12, T-5.4).
   "workers_dev": false,

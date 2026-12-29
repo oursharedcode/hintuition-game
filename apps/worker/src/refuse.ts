@@ -7,14 +7,20 @@
 import { CLOSE_REFUSED, CLOSE_UNKNOWN_ROOM } from '@hintuition/shared';
 import type { SocketRefusal } from '@hintuition/shared';
 
-function openAndClose(code: number, reason: string): Response {
+/** Tells the Worker that a room's answer was "no such room", so that it can count wrong codes. */
+const UNKNOWN_ROOM_HEADER = 'X-Unknown-Room';
+
+function openAndClose(code: number, reason: string, headers: HeadersInit = {}): Response {
   const { 0: client, 1: server } = new WebSocketPair();
   // A plain accept, not the hibernation API: this socket never joins the room.
   server.accept();
   server.close(code, reason);
-  return new Response(null, { status: 101, webSocket: client });
+  return new Response(null, { status: 101, webSocket: client, headers });
 }
 
-export const unknownRoom = (): Response => openAndClose(CLOSE_UNKNOWN_ROOM, 'unknown-room');
+export const unknownRoom = (): Response =>
+  openAndClose(CLOSE_UNKNOWN_ROOM, 'unknown-room', { [UNKNOWN_ROOM_HEADER]: '1' });
+
+export const isUnknownRoom = (answer: Response): boolean => answer.headers.has(UNKNOWN_ROOM_HEADER);
 
 export const refused = (reason: SocketRefusal): Response => openAndClose(CLOSE_REFUSED, reason);

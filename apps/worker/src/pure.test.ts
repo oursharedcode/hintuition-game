@@ -6,6 +6,7 @@ import { NOT_KNOWN, ROOM_CODE_PATTERN, STATS_KEEP_DAYS } from '@hintuition/share
 import { describe, expect, it } from 'vitest';
 import { randomRoomCode } from './codes.ts';
 import { hmacHex, randomToken, sha256Hex } from './hash.ts';
+import { networkOf } from './openings.ts';
 import { allowedOrigin } from './origin.ts';
 import {
   countryOf,
@@ -56,6 +57,26 @@ describe('takeSlot', () => {
     const times = Array.from({ length: ROOM_LIMIT }, (_, i) => i);
     const take = takeSlot(times, WINDOW_MS);
     expect(take.ok && take.times).toHaveLength(ROOM_LIMIT);
+  });
+});
+
+describe('networkOf (HN-NET-4)', () => {
+  it('counts an IPv4 address whole', () => {
+    for (const address of ['203.0.113.7', '::ffff:203.0.113.7', 'unknown'])
+      expect(networkOf(address)).toBe(address);
+  });
+
+  it('counts an IPv6 address by its home network, whichever zeros are left out', () => {
+    for (const address of [
+      '2001:db8:0:7:a:b:c:d',
+      '2001:db8:0:7::1',
+      '2001:db8:0:7::',
+      '2001:db8::7:a:b:c:d',
+    ])
+      expect(networkOf(address), address).toBe('2001:db8:0:7');
+    for (const address of ['2001:db8::1', '2001:db8::a:b:c:d', '2001:db8:0:0:1::'])
+      expect(networkOf(address), address).toBe('2001:db8:0:0');
+    expect(networkOf('::1')).toBe('0:0:0:0');
   });
 });
 

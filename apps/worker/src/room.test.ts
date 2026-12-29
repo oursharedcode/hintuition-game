@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /// <reference types="@cloudflare/vitest-plugin/types" />
 //
-// The Worker and RoomDO in workerd (design §13): routes, Origin, the creation limit, a game over
-// real sockets, reconnect, kick, Board screens, the alarm, games with bots and hibernation.
+// The Worker and RoomDO in workerd (design §13): routes, Origin, the limits on making and opening
+// rooms, a game over real sockets, reconnect, kick, Board screens, the alarm, games with bots and
+// hibernation.
 
 import {
   CLOSE_EXPIRED,
@@ -26,18 +27,20 @@ import type {
 } from '@hintuition/shared';
 import { evictDurableObject, runDurableObjectAlarm, runInDurableObject } from 'cloudflare:test';
 import { env, exports } from 'cloudflare:workers';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AWAY_MS, BOT_RETRY_MS, HOST_GRACE_MS, ROOM_TTL_MS, type Stored } from './handle.ts';
-import { randomToken } from './hash.ts';
-import type { RoomDO } from './room.ts';
+import { hmacHex, randomToken } from './hash.ts';
+import { OPENINGS_PER_MINUTE, WRONG_CODES_PER_MINUTE } from './openings.ts';
+import { RoomDO } from './room.ts';
 import { ROOM_LIMIT } from './window.ts';
 
 const BASE = 'https://api.test';
-const ORIGIN = 'http://localhost:5230';
+/** The site's: these tests run with the allow-list that goes live (wrangler.jsonc). */
+const ORIGIN = 'https://www.oursharedcode.com';
 const WAIT_MS = 3000;
 
 let ipCount = 0;
-/** Each room gets its own IP, so the creation limit only bites where a test wants it to. */
+/** Each room and socket gets its own IP, so a limit only bites where a test wants it to. */
 const nextIp = (): string => `10.0.0.${++ipCount}`;
 
 const call = (path: string, init: RequestInit = {}): Promise<Response> =>
@@ -148,14 +151,19 @@ class Client {
   }
 }
 
-function socketRequest(code: string, query: string, origin: string | null = ORIGIN) {
-  const headers: Record<string, string> = { Upgrade: 'websocket' };
+function socketRequest(
+  code: string,
+  query: string,
+  origin: string | null = ORIGIN,
+  ip = nextIp(),
+): Promise<Response> {
+  const headers: Record<string, string> = { Upgrade: 'websocket', 'CF-Connecting-IP': ip };
   if (origin) headers.Origin = origin;
   return call(`/rooms/${code}/ws?${query}`, { headers });
 }
 
-async function open(code: string, query: string): Promise<Client> {
-  const res = await socketRequest(code, query);
+async function open(code: string, query: string, ip?: string): Promise<Client> {
+  const res = await socketRequest(code, query, ORIGIN, ip);
   if (res.status !== 101) throw new Error(`socket refused: ${res.status} ${await res.text()}`);
   return new Client(res.webSocket!);
 }
@@ -178,8 +186,9 @@ async function expectRefused(
   socketQuery: string,
   closeCode: number,
   reason: string,
+  ip?: string,
 ): Promise<void> {
-  const client = await open(code, socketQuery);
+  const client = await open(code, socketQuery, ip);
   expect(await client.closed()).toBe(closeCode);
   expect(client.closeReason).toBe(reason);
   expect(client.messages).toEqual([]);
@@ -274,10 +283,14 @@ const storedRoom = (code: string) =>
   }));
 
 describe('the Worker routes', () => {
-  it('answers /health with or without an Origin, and refuses a foreign Origin', async () => {
+  it('answers /health with or without an Origin, but no Origin except the site’s', async () => {
     expect((await call('/health')).status).toBe(200);
     expect((await call('/health', { headers: { Origin: ORIGIN } })).status).toBe(200);
-    expect((await call('/health', { headers: { Origin: 'https://evil.test' } })).status).toBe(403);
+    // The dev addresses are allowed by `npm run dev` alone, never by what goes live (D-47).
+    const foreign = ['https://evil.test', 'http://localhost:5230', 'http://127.0.0.1:5233'];
+    for (const origin of foreign) {
+      expect((await call('/health', { headers: { Origin: origin } })).status, origin).toBe(403);
+    }
   });
 
   it('needs an allowed Origin to create a room or open a socket (HN-NET-3)', async () => {
@@ -335,6 +348,82 @@ describe('room creation', () => {
     expect(refused.status).toBe(429);
     expect(Number(refused.headers.get('Retry-After'))).toBeGreaterThan(3500);
     expect((await postRoom(nextIp())).status).toBe(201);
+  });
+});
+
+describe('the limits on opening a room by its code (D-47, HN-NET-4)', () => {
+  // The clock stands still, so the minute turns over only when a test says so.
+  beforeEach(() => void vi.useFakeTimers({ toFake: ['Date'] }));
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
+  const nextMinute = () => vi.setSystemTime(Date.now() + 60_000);
+
+  it(`takes ${OPENINGS_PER_MINUTE} a minute from an address, and asks no room after that`, async () => {
+    const { code } = await createRoom();
+    const ip = nextIp();
+    // The room refuses all but the first few Board screens. Those count too, but not as wrong codes.
+    for (let i = 0; i < OPENINGS_PER_MINUTE; i++) await open(code, 'view=board', ip);
+
+    const asked = vi.spyOn(RoomDO.prototype, 'fetch');
+    const blocked = await socketRequest(code, query(newPlayer()), ORIGIN, ip);
+    expect(blocked.status).toBe(429);
+    expect(blocked.headers.get('Retry-After')).toBe('60');
+    expect(await blocked.json()).toEqual({ error: 'rate-limited' });
+    expect(asked).not.toHaveBeenCalled();
+
+    await (await join(code, newPlayer())).view();
+    expect(asked).toHaveBeenCalledTimes(1);
+    nextMinute();
+    await (await open(code, query(newPlayer()), ip)).view();
+    expect(asked).toHaveBeenCalledTimes(2);
+  });
+
+  it(`takes ${WRONG_CODES_PER_MINUTE} wrong codes a minute from a home network, then no right one`, async () => {
+    const { code } = await createRoom();
+    /** A device may give itself any address of its network. */
+    const home = (device: number) => `2001:db8:0:7::${device}`;
+    const unknown = [CLOSE_UNKNOWN_ROOM, 'unknown-room'] as const;
+    for (let i = 0; i < WRONG_CODES_PER_MINUTE; i++) {
+      // A badly formed code is no guess: it asks no room and is not counted.
+      await expectRefused('abcde', 'view=board', ...unknown, home(i));
+      await expectRefused('BCDFG', 'view=board', ...unknown, home(i));
+    }
+    expect((await socketRequest(code, 'view=board', ORIGIN, home(99))).status).toBe(429);
+
+    await (await open(code, 'view=board', '2001:db8:0:8::1')).view();
+    nextMinute();
+    await (await open(code, 'view=board', home(99))).view();
+  });
+
+  it('counts for all running copies of the Worker together, and stores nothing', async () => {
+    const { code } = await createRoom();
+    const ip = nextIp();
+    /** Cloudflare spreads the calls over many copies of the Worker, each with its own memory. */
+    const askCopy = async (copy: number, room: string): Promise<Response> => {
+      const path = `./index.ts?copy=${copy}`;
+      const { default: worker } = (await import(
+        /* @vite-ignore */ path
+      )) as typeof import('./index.ts');
+      const request = new Request<unknown, IncomingRequestCfProperties>(
+        `${BASE}/rooms/${room}/ws?view=board`,
+        { headers: { Upgrade: 'websocket', 'CF-Connecting-IP': ip, Origin: ORIGIN } },
+      );
+      return worker.fetch(request, env);
+    };
+    for (let copy = 0; copy < WRONG_CODES_PER_MINUTE; copy++) {
+      const answer = await askCopy(copy, 'BCDFG');
+      expect(await new Client(answer.webSocket!).closed()).toBe(CLOSE_UNKNOWN_ROOM);
+    }
+    expect((await askCopy(WRONG_CODES_PER_MINUTE, code)).status).toBe(429);
+
+    const limiter = env.LIMITER.get(env.LIMITER.idFromName(await hmacHex(env.IP_SALT, ip)));
+    expect(await limiter.takeOpening()).toBe(false);
+    await runInDurableObject(limiter, async (_limiter, { storage }) => {
+      expect((await storage.list()).size).toBe(0);
+      expect(await storage.getAlarm()).toBeNull();
+    });
   });
 });
 

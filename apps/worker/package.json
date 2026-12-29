@@ -5,7 +5,7 @@
   "license": "AGPL-3.0-only",
   "type": "module",
   "scripts": {
-    "dev": "wrangler dev",
+    "dev": "wrangler dev --var \"ALLOWED_ORIGINS:http://localhost:5230,http://localhost:5233,http://127.0.0.1:5230,http://127.0.0.1:5233\"",
     "types": "wrangler types",
     "test": "vitest run",
     "gate2": "node scripts/gate2.mjs",

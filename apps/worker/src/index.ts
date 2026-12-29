@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 //
-// Hintuition room server entry: routes, the Origin allow-list (HN-NET-3), room creation with its
-// rate limit (HN-ROOM-1, HN-NET-4), the WebSocket route and the visitor counter (D-34).
+// Hintuition room server entry: routes, the Origin allow-list (HN-NET-3), room creation and the
+// WebSocket route with their rate limits (HN-ROOM-1, HN-NET-4), and the visitor counter (D-34).
 
 import {
   BOT_LANGS,
@@ -15,8 +15,9 @@ import {
 import type { CreateRoomResponse } from '@hintuition/shared';
 import { randomRoomCode } from './codes.ts';
 import { hmacHex, randomToken, sha256Hex } from './hash.ts';
+import { networkOf } from './openings.ts';
 import { allowedOrigin } from './origin.ts';
-import { unknownRoom } from './refuse.ts';
+import { isUnknownRoom, unknownRoom } from './refuse.ts';
 import {
   countryOf,
   isBotAgent,
@@ -89,14 +90,19 @@ async function readBody<T>(request: Request, schema: Schema<T>): Promise<T | nul
 const addressOf = (request: Request): string =>
   request.headers.get('CF-Connecting-IP') ?? 'unknown';
 
+/** For the limits that count by the minute. */
+const tooManyCalls = (origin: string | null): Response =>
+  json({ error: 'rate-limited' }, origin, 429, { 'Retry-After': '60' });
+
+/** The one object that counts for this caller. Its name is a hash: the address is never kept. */
+const limiterOf = (env: Env, hashedIp: string) => env.LIMITER.get(env.LIMITER.idFromName(hashedIp));
+
 async function createRoom(request: Request, env: Env, origin: string): Promise<Response> {
   const body = await readBody(request, createRoomRequest);
   if (!body) return json({ error: 'bad-request' }, origin, 400);
   if (!env.IP_SALT) return json({ error: 'server-misconfigured' }, origin, 500);
 
-  const hashedIp = await hmacHex(env.IP_SALT, addressOf(request));
-  const limiter = env.LIMITER.get(env.LIMITER.idFromName(hashedIp));
-  const slot = await limiter.take();
+  const slot = await limiterOf(env, await hmacHex(env.IP_SALT, addressOf(request))).take();
   if (!slot.ok) {
     return json({ error: 'rate-limited' }, origin, 429, {
       'Retry-After': String(slot.retryAfterSec),
@@ -119,6 +125,28 @@ async function createRoom(request: Request, env: Env, origin: string): Promise<R
   return json({ error: 'no-free-code' }, origin, 503);
 }
 
+/**
+ * A player's or a Board screen's way into a room, by its code. Past a limit no room is asked, and
+ * the right code is refused too, until the minute is over or the limiter has been left alone long
+ * enough to forget (D-47, D-49). A browser cannot read this 429: the page takes it for a dropped
+ * connection and tries again by itself (design §6).
+ */
+async function openRoom(
+  request: Request,
+  env: Env,
+  origin: string,
+  code: string,
+): Promise<Response> {
+  if (!env.IP_SALT) return json({ error: 'server-misconfigured' }, origin, 500);
+
+  // This copy of the Worker cannot count for itself: Cloudflare runs many of them at once.
+  const limiter = limiterOf(env, await hmacHex(env.IP_SALT, networkOf(addressOf(request))));
+  if (!(await limiter.takeOpening())) return tooManyCalls(origin);
+  const answer = await env.ROOM.get(env.ROOM.idFromName(code)).fetch(request);
+  if (isUnknownRoom(answer)) await limiter.countWrongCode();
+  return answer;
+}
+
 // ---- The visitor counter (D-34) -----------------------------------------------------------
 
 const statsOf = (env: Env) => env.STATS.get(env.STATS.idFromName('totals'));
@@ -127,12 +155,9 @@ const statsOf = (env: Env) => env.STATS.get(env.STATS.idFromName('totals'));
 const overStatsLimit = (request: Request): boolean =>
   !statsMeter.allow(addressOf(request), Date.now());
 
-const tooManyStats = (origin: string | null): Response =>
-  json({ error: 'rate-limited' }, origin, 429, { 'Retry-After': '60' });
-
 /** One step of one browser tab. A crawler is answered as if it had counted. */
 async function countStat(request: Request, env: Env, origin: string): Promise<Response> {
-  if (overStatsLimit(request)) return tooManyStats(origin);
+  if (overStatsLimit(request)) return tooManyCalls(origin);
   const event = await readBody(request, statEvent);
   if (!event) return json({ error: 'bad-request' }, origin, 400);
 
@@ -154,12 +179,12 @@ const PRIVATE = { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' };
  * (D-39). A few wrong ones shut an address out for the rest of the minute, the right one too.
  */
 async function readStats(request: Request, env: Env, origin: string): Promise<Response> {
-  if (overStatsLimit(request)) return tooManyStats(origin);
+  if (overStatsLimit(request)) return tooManyCalls(origin);
   if (!env.STATS_PASSWORD) return json({ error: 'server-misconfigured' }, origin, 500, PRIVATE);
 
   const address = addressOf(request);
   const now = Date.now();
-  if (wrongMeter.spent(address, now)) return tooManyStats(origin);
+  if (wrongMeter.spent(address, now)) return tooManyCalls(origin);
   const given = await request.text();
   if (given.length > MAX_BODY_CHARS || !(await isStatsPassword(given, env.STATS_PASSWORD))) {
     wrongMeter.allow(address, now);
@@ -202,6 +227,6 @@ export default {
     }
     // A badly formed code can only be an unknown room, said in a way the browser can read.
     if (!ROOM_CODE_PATTERN.test(socketCode)) return unknownRoom();
-    return env.ROOM.get(env.ROOM.idFromName(socketCode)).fetch(request);
+    return openRoom(request, env, origin, socketCode);
   },
 } satisfies ExportedHandler<Env>;
