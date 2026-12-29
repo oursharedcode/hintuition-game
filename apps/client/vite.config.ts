@@ -26,6 +26,7 @@ function requireApiUrl(value: string | undefined): void {
 /**
  * The TV page, `/hintuition/tv` (D-25), is the same app, but the site is static files, so the
  * build puts a copy of the page at `tv/index.html`. It runs after Vite has written `index.html`.
+ * Search engines list the game (D-16) but not this second address of it.
  */
 const tvPage: Plugin = {
   name: 'hintuition-tv-page',
@@ -34,7 +35,10 @@ const tvPage: Plugin = {
   generateBundle(_options, bundle) {
     const page = bundle['index.html'];
     if (page?.type !== 'asset') throw new Error('The build has no index.html to copy for /tv.');
-    this.emitFile({ type: 'asset', fileName: 'tv/index.html', source: page.source });
+    const html = String(page.source);
+    const source = html.replace('</head>', '  <meta name="robots" content="noindex" />\n  </head>');
+    if (source === html) throw new Error('index.html has no </head> to put noindex before.');
+    this.emitFile({ type: 'asset', fileName: 'tv/index.html', source });
   },
 };
 

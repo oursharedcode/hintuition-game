@@ -46,6 +46,9 @@ test.describe('without JavaScript', () => {
       await expect(page.getByText(en.home.practice)).toBeVisible();
       await expect(page.getByText(en.tv.open)).toBeVisible();
       expect(await tooWide(page), path).toEqual([]);
+      // Search engines list the game (D-16), but not its second address for a TV.
+      const robots = page.locator('meta[name="robots"][content="noindex"]');
+      await expect(robots, path).toHaveCount(path === './' ? 0 : 1);
     }
 
     const tag = (name: string) =>
