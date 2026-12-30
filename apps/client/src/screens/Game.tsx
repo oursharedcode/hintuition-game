@@ -17,10 +17,11 @@ import { Card } from '../components/Card.tsx';
 import { HintFlyer, useHintFlight } from '../components/HintFlyer.tsx';
 import { HintForm } from '../components/HintForm.tsx';
 import { HintLog } from '../components/HintLog.tsx';
+import { Nudge } from '../components/Nudge.tsx';
 import { CardsLeft, GuessTint, HintLine, TurnLine } from '../components/Scoreboard.tsx';
 import { PaperPlane, ShareButton } from '../components/ShareButton.tsx';
 import { StatusText } from '../components/StatusText.tsx';
-import { SoundButton } from '../components/Christmas.tsx';
+import { SoundButton } from '../components/SoundButton.tsx';
 import { SupportAuthor } from '../components/SupportAuthor.tsx';
 import { BUTTON } from '../components/styles.ts';
 import { TimerBar } from '../components/TimerBar.tsx';
@@ -61,6 +62,8 @@ export function Game({ room, playerId, status, refusal, onNewWord, send, onLeave
   const { t } = useTranslation();
   const { game } = room;
   const hintWord = useRef<HTMLSpanElement>(null);
+  // What this player does now: the Hinter's nudge stands on it, and never covers it (D-52).
+  const controls = useRef<HTMLFieldSetElement>(null);
   const { flight, land } = useHintFlight(game);
   const over = game.phase === 'over';
   const live = status.kind === 'open';
@@ -97,7 +100,7 @@ export function Game({ room, playerId, status, refusal, onNewWord, send, onLeave
                 >
                   {t('room.leave')}
                 </button>
-                <SoundButton on={room.settings.christmas} />
+                <SoundButton christmas={room.settings.christmas} />
                 <SupportAuthor at={game.phase === 'over' ? 'over' : 'game'} heart />
               </div>
               <TurnLine
@@ -188,7 +191,11 @@ export function Game({ room, playerId, status, refusal, onNewWord, send, onLeave
                 </button>
               ))}
               <HintLine game={game} waiting={flight !== null} wordRef={hintWord} />
-              <fieldset className={`min-w-0 ${unknownWord ? 'side:mt-auto' : ''}`} disabled={!live}>
+              <fieldset
+                className={`min-w-0 ${unknownWord ? 'side:mt-auto' : ''}`}
+                disabled={!live}
+                ref={controls}
+              >
                 <Duties
                   duty={duty}
                   game={game}
@@ -209,6 +216,7 @@ export function Game({ room, playerId, status, refusal, onNewWord, send, onLeave
         </aside>
       </main>
       {flight && <HintFlyer flight={flight} key={flight.key} onLand={land} target={hintWord} />}
+      <Nudge floor={controls} game={game} />
     </GuessTint>
   );
 }

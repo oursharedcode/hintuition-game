@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 //
-// A new hint pops up in the middle of the screen, in front of everything, for three seconds;
-// then it flies to the hint line and shrinks into it (D-21). With reduced motion it fades in
-// and out where it is (HN-UI-8). It repeats what the hint line says, so screen readers skip
-// it, and taps go through it: the board stays usable underneath.
+// A new hint pops up in the middle of the screen, in front of everything, for three seconds, in
+// a frame 8 px thick of its team's colour (D-53); then it flies to the hint line and shrinks
+// into it (D-21). With reduced motion it fades in and out where it is (HN-UI-8). It repeats what
+// the hint line says, so screen readers skip it, and taps go through it: the board stays usable
+// underneath.
 
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -93,7 +94,7 @@ export function HintFlyer({
         ref={box}
       >
         <div
-          className={`absolute inset-0 rounded-2xl border-4 bg-paper shadow-xl shadow-ink/30 ${BORDER[team]}`}
+          className={`absolute inset-0 rounded-2xl border-8 bg-paper shadow-xl shadow-ink/30 ${BORDER[team]}`}
           ref={frame}
         />
         <p className={`relative font-semibold ${large ? 'text-2xl' : 'text-lg'}`} ref={caption}>

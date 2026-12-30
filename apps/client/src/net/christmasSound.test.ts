@@ -106,4 +106,66 @@ describe('the Christmas sounds (D-29, D-33)', () => {
     sound.hush();
     expect(sources[1]?.stopped).toBe(false);
   });
+
+  it('hushes one sound alone when asked to, and the others play on (D-52)', async () => {
+    sound.play('fireworks');
+    sound.play('ne_dumay_woman');
+    await settle();
+    expect(sources).toHaveLength(2);
+
+    sound.hush('ne_dumay_woman');
+    expect(sources.map((source) => source.stopped)).toEqual([false, true]);
+    sound.hush('vremya_higher');
+    expect(sources[0]?.stopped).toBe(false);
+    sound.hush();
+    expect(sources[0]?.stopped).toBe(true);
+  });
+
+  it('fetches the sounds it is asked for, each once, and no other', async () => {
+    const fetched: string[] = [];
+    vi.stubGlobal('fetch', (url: string) => {
+      fetched.push(url);
+      return Promise.resolve({ ok: true, arrayBuffer: () => Promise.resolve(new ArrayBuffer(8)) });
+    });
+
+    sound.preloadSounds(['vremya_higher']);
+    sound.preloadSounds(['vremya_higher']);
+    sound.play('vremya_higher');
+    await settle();
+    expect(fetched).toHaveLength(1);
+    expect(fetched[0]).toMatch(/sound\/vremya_higher\.mp3$/);
+
+    sound.preloadSounds(sound.CHRISTMAS_SOUNDS);
+    await settle();
+    expect(fetched.slice(1).map((url) => url.replace(/^.*christmas\//, ''))).toEqual([
+      'santa/voice.mp3',
+      'reindeer/voice.mp3',
+      'whistle.mp3',
+      'fireworks.mp3',
+    ]);
+  });
+
+  it('listens for taps for as long as any part of the screen needs them', () => {
+    const heard = new Set<string>();
+    vi.stubGlobal('document', {
+      addEventListener: (name: string) => heard.add(name),
+      removeEventListener: (name: string) => heard.delete(name),
+    });
+
+    const christmas = sound.listenForTaps();
+    const nudge = sound.listenForTaps();
+    expect([...heard].sort()).toEqual(['click', 'keydown', 'pointerup', 'touchend']);
+
+    // The host unticks Christmas: the nudge still needs the taps. Stopping twice counts once.
+    christmas();
+    christmas();
+    expect(heard.size).toBe(4);
+    nudge();
+    expect(heard.size).toBe(0);
+
+    const again = sound.listenForTaps();
+    expect(heard.size).toBe(4);
+    again();
+    expect(heard.size).toBe(0);
+  });
 });

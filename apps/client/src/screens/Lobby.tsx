@@ -12,7 +12,8 @@ import type { ClientMessage } from '@hintuition/shared';
 import { JoinBox } from '../components/JoinBox.tsx';
 import { PlayerControls } from '../components/PlayerControls.tsx';
 import { SettingsPanel } from '../components/SettingsPanel.tsx';
-import { Christmas, SoundButton } from '../components/Christmas.tsx';
+import { Christmas } from '../components/Christmas.tsx';
+import { SoundButton } from '../components/SoundButton.tsx';
 import { StatusText } from '../components/StatusText.tsx';
 import { SupportAuthor } from '../components/SupportAuthor.tsx';
 import { BUTTON, FIELD } from '../components/styles.ts';
@@ -172,7 +173,7 @@ export function Lobby({ session, name, onLeave }: Props) {
             value={room.settings.lang}
           />
         )}
-        <SoundButton on={room?.settings.christmas} />
+        <SoundButton christmas={room?.settings.christmas} />
         <SupportAuthor at="lobby" />
       </div>
       {isHost && room && !gone && !room.game && <WordListLink lang={room.settings.lang} />}

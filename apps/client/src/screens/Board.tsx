@@ -16,9 +16,11 @@ import { Card } from '../components/Card.tsx';
 import { HintFlyer, useHintFlight } from '../components/HintFlyer.tsx';
 import { HintLog } from '../components/HintLog.tsx';
 import { JoinBox } from '../components/JoinBox.tsx';
+import { Nudge } from '../components/Nudge.tsx';
 import { CardsLeft, GuessTint, HintLine, TurnLine } from '../components/Scoreboard.tsx';
 import { SeatList } from '../components/SeatList.tsx';
-import { Christmas, SoundButton } from '../components/Christmas.tsx';
+import { Christmas } from '../components/Christmas.tsx';
+import { SoundButton } from '../components/SoundButton.tsx';
 import { StatusText } from '../components/StatusText.tsx';
 import { SupportAuthor } from '../components/SupportAuthor.tsx';
 import { BUTTON } from '../components/styles.ts';
@@ -90,7 +92,7 @@ function BoardLobby({
         >
           {t('room.leave')}
         </button>
-        <SoundButton on={room?.settings.christmas} />
+        <SoundButton christmas={room?.settings.christmas} />
       </header>
       {status.kind !== 'open' && (
         <p aria-live="polite" className="text-xl" data-testid="socket-status">
@@ -157,7 +159,7 @@ function BoardGame({
             >
               {t('room.leave')}
             </button>
-            <SoundButton on={room.settings.christmas} />
+            <SoundButton christmas={room.settings.christmas} />
             <SupportAuthor at={over ? 'over' : 'game'} heart />
           </header>
           <TurnLine className="px-3 py-1 text-2xl" game={game} />
@@ -224,6 +226,8 @@ function BoardGame({
       {flight && (
         <HintFlyer flight={flight} key={flight.key} large onLand={land} target={hintWord} />
       )}
+      {/* A Board screen has no controls: the nudge passes along its foot (D-52). */}
+      <Nudge game={game} />
     </GuessTint>
   );
 }

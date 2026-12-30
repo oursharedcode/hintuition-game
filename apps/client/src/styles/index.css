@@ -531,6 +531,50 @@ body {
   }
 }
 
+/* The Hinter's nudge (D-52, components/NudgeShow.tsx): a picture slides in from one side in
+ * 1.4 s, stops in the middle while its line is said, and slides out by the other side in 1.4 s
+ * more: about 6 s in all. `--nudge-w` is its width, and `--nudge-leave` the moment it starts to
+ * go, which the length of its line decides. With reduced motion it stands in the middle, still
+ * (HN-UI-8). */
+.nudge-pass {
+  --nudge-stop: calc(50vw - var(--nudge-w) / 2);
+  width: var(--nudge-w);
+  transform: translateX(var(--nudge-stop));
+}
+.nudge-pass[data-from='right'] {
+  --nudge-from: 100vw;
+  --nudge-to: calc(-1 * var(--nudge-w));
+}
+.nudge-pass[data-from='left'] {
+  --nudge-from: calc(-1 * var(--nudge-w));
+  --nudge-to: 100vw;
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* The way out has no say until its time comes: until then the way in holds the picture where
+   * it stopped. */
+  .nudge-pass {
+    animation:
+      nudge-in 1.4s ease-out both,
+      nudge-out 1.4s ease-in var(--nudge-leave) forwards;
+  }
+}
+@keyframes nudge-in {
+  from {
+    transform: translateX(var(--nudge-from));
+  }
+  to {
+    transform: translateX(var(--nudge-stop));
+  }
+}
+@keyframes nudge-out {
+  from {
+    transform: translateX(var(--nudge-stop));
+  }
+  to {
+    transform: translateX(var(--nudge-to));
+  }
+}
+
 /* A keyboard user always sees where focus is (HN-UI-5): a thick ink ring, set off by a gap so
  * it never merges with a card's border or a picked card's team ring. */
 :focus-visible {

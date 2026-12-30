@@ -42,7 +42,9 @@ made from the fastText word vectors and is under CC BY-SA 3.0: see its
 [sources](apps/worker/assets/bot/SOURCES.md). The card words were chosen with the help of the
 [sources named here](apps/worker/src/words/SOURCES.md).
 
-The logos, the pictures of Santa and the reindeer and their two voices are the author's own and are
-not under the AGPL: all rights reserved. They are in `apps/client/public/logo`,
-`apps/client/public/preview.png` and the `santa` and `reindeer` folders of
-`apps/client/public/christmas`.
+The logos, the pictures of Santa and the reindeer and their two voices, and the two pictures and two
+recordings of the Hinter's nudge are the author's own and are not under the AGPL: all rights
+reserved. They are in `apps/client/public/logo`, `apps/client/public/preview.png`, the `santa` and
+`reindeer` folders of `apps/client/public/christmas`, and, in `apps/client/public/sound`,
+`table01.webp`, `table02.webp`, `ne_dumay_higher.mp3` and `vremya_higher.mp3`. The other two
+recordings in that folder are said by "Irina", a Russian voice of Windows.

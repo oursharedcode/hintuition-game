@@ -123,9 +123,18 @@ test.describe('in a Russian browser', () => {
     test.setTimeout(300_000);
     const leaks: string[] = [];
     const game = followGame(page, 'the Russian host', leaks);
+    // The Hinter's nudge (D-52) is a file of its own, which a screen in Russian fetches once a
+    // game is on; its picture and its line come later still (HN-NFR-1).
+    const nudgeFiles: string[] = [];
+    page.on('response', (r) => {
+      const file = /\/(NudgeShow|sound\/[\w.]+)/.exec(r.url());
+      if (file) nudgeFiles.push(`${r.status()} ${file[1]}`);
+    });
     await page.goto('./');
     await page.getByLabel(ru.home.name).fill('Аня');
     await page.getByRole('button', { name: ru.home.create }).click();
+    // A screen in Russian may sound, so it has the sound button with no Christmas (D-52).
+    await expect(page.getByTestId('sound')).toBeVisible();
     const words = page.getByLabel(ru.lobby.wordLang);
     const improve = page.getByRole('link', { name: ru.lobby.improveList });
     await expect(words).toHaveValue('ru');
@@ -158,6 +167,7 @@ test.describe('in a Russian browser', () => {
       await addBot.first().click();
       await expect(addBot).toHaveCount(left - 1);
     }
+    expect(nudgeFiles).toEqual([]);
     await page.getByRole('button', { name: ru.lobby.start, exact: true }).click();
     await expect(page.getByTestId('card')).toHaveCount(20);
     const cards = (await page.getByTestId('card').allInnerTexts()).flatMap(
@@ -169,6 +179,30 @@ test.describe('in a Russian browser', () => {
     const word = page.getByTestId('hint-word');
     await expect(word).toBeVisible({ timeout: 60_000 });
     const send = page.getByRole('button', { name: ru.game.send, exact: true });
+
+    // The Hinter thinks for 30 s (D-52): a picture passes over the board and says its line. A
+    // team's first hint has the picture from the right, here in the first of its three voices,
+    // whichever team began the game. It stands on the Hinter's form, which stays in sight, and
+    // takes no taps. Nothing of it was fetched until it was nearly due.
+    const nudge = page.getByTestId('nudge');
+    await expect(page.getByTestId('sound')).toBeVisible();
+    await expect(nudge).toHaveCount(0);
+    await expect.poll(() => nudgeFiles).toEqual(['200 NudgeShow']);
+    await expect(nudge).toBeVisible({ timeout: 45_000 });
+    await expect(nudge).toHaveAttribute('data-picture', 'table02');
+    await expect(nudge).toHaveAttribute('data-sound', 'ne_dumay_cartoon');
+    await expect(nudge).toHaveAttribute('data-from', 'right');
+    await expect(nudge).toHaveCSS('pointer-events', 'none');
+    const stands = (await nudge.boundingBox())!;
+    const form = (await word.boundingBox())!;
+    expect(stands.y + stands.height).toBeLessThanOrEqual(form.y + 1);
+    // Its line and its picture, and nothing more. A busy browser may name a file twice, when it
+    // takes from its own store what it had fetched ahead: so the files are told, not counted.
+    expect([...new Set(nudgeFiles.slice(1))].sort()).toEqual([
+      '200 sound/ne_dumay_cartoon.mp3',
+      '200 sound/table02.webp',
+    ]);
+    await expect(nudge).toHaveCount(0, { timeout: 10_000 });
     // The bot does not know a row of keys, and it knows a word in a form that is not its plain one.
     await word.fill('йцукенг');
     await send.click();
@@ -308,6 +342,11 @@ test('Practice starts a game with bots at once, without a name, warns of a word 
     const event = r.postDataJSON();
     if (['bots', 'withbots'].includes(event.e)) botGames.push(event);
   });
+  // The Hinter's nudge is for a screen in Russian (D-52): this one fetches nothing of it.
+  const nudgeFiles: string[] = [];
+  page.on('request', (r) => {
+    if (/NudgeShow|\/sound\//.test(r.url())) nudgeFiles.push(r.url());
+  });
   await page.goto('./');
   await page.getByRole('button', { name: en.home.practice }).click();
   const start = page.getByRole('button', { name: en.home.practiceRole.hinter, exact: true });
@@ -323,6 +362,8 @@ test('Practice starts a game with bots at once, without a name, warns of a word 
   // When the bots' team is first, it plays its turn before the Hinter gets theirs.
   const word = page.getByTestId('hint-word');
   await expect(word).toBeVisible({ timeout: 60_000 });
+  // With no Christmas and no nudge the game has no sound, and so no sound button.
+  await expect(page.getByTestId('sound')).toHaveCount(0);
 
   const send = page.getByRole('button', { name: en.game.send, exact: true });
   const sendAnyway = page.getByTestId('send-anyway');
@@ -362,6 +403,7 @@ test('Practice starts a game with bots at once, without a name, warns of a word 
   await expect(page.getByTestId('turn')).toHaveAttribute('data-winner', /^(blue|orange)$/);
   await expectAims(page, game(), ['orange'], en.game.aimedAt.replace('{{cards}}', ''));
   expect(leaks).toEqual([]);
+  expect(nudgeFiles).toEqual([]);
   expect(await misfits(page, 'phone-log')).toEqual([]);
   expect(await audit(page, 'End of a solo game')).toEqual([]);
   // One person with bots, once for the whole game. Leave after the end is not a game left.

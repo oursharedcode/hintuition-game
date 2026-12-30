@@ -13,6 +13,7 @@ export default tseslint.config(
       '**/.wrangler/**',
       'test-output/**',
       'playwright-report/**',
+      'media-src/**',
       'apps/worker/worker-configuration.d.ts',
     ],
   },

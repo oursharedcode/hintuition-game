@@ -2,8 +2,8 @@
 //
 // Christmas 2026 (D-29, HN-SND-2), the file Christmas.tsx fetches only while the host's setting is
 // on (HN-NFR-1): the snow (Snowfall.tsx), and on each reveal Santa or the reindeer walking in, or
-// the slide whistle (net/festive.ts says which, net/christmasSound.ts plays it); and the sound
-// button.
+// the slide whistle (net/festive.ts says which, net/christmasSound.ts plays it). The sound button
+// is SoundButton.tsx.
 //
 // The characters are the owner's own, from another of their games: the four pictures of each
 // (`public/santa/`, `public/reindeer/`) and the bones that join them (`SANTA` and `REINDEER` in
@@ -21,24 +21,15 @@
 // their sound. Then the two walk out and the snow is back (`Party`, and `xmas-come` and the rules
 // after it in styles/index.css). The shout has no voice: the two voices only say "Ho-ho-ho".
 
-import {
-  useEffect,
-  useRef,
-  useState,
-  useSyncExternalStore,
-  type CSSProperties,
-  type ReactNode,
-} from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { GameView } from '@hintuition/shared';
 import {
+  CHRISTMAS_SOUNDS,
   hush,
-  isMuted,
   listenForTaps,
   play,
   preloadSounds,
-  setMuted,
-  subscribeMuted,
 } from '../net/christmasSound.ts';
 import { cueOf, wonNow, type Character, type Cue } from '../net/festive.ts';
 import Fireworks from './Fireworks.tsx';
@@ -128,7 +119,7 @@ export default function ChristmasDressing({ game }: { game: GameView | undefined
   const timers = useRef<number[]>([]);
 
   useEffect(() => {
-    preloadSounds();
+    preloadSounds(CHRISTMAS_SOUNDS);
     // The pictures too, so a character never walks in with half its body.
     for (const character of Object.keys(RIGS) as Character[]) {
       for (const part of PARTS) new Image().src = picture(character, part);
@@ -374,40 +365,5 @@ function Party({ phase, still }: { phase: Phase; still: boolean }) {
       )}
       {show && <Fireworks ms={PARTY_SHOW_MS} still={still} />}
     </>
-  );
-}
-
-/** Sound on or off for this device (D-29): a speaker, crossed out when off. */
-export function SoundButton() {
-  const { t } = useTranslation();
-  const off = useSyncExternalStore(subscribeMuted, isMuted);
-  return (
-    <button
-      aria-label={t('room.sound')}
-      aria-pressed={!off}
-      className="inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-ink/60"
-      data-testid="sound"
-      onClick={() => setMuted(!off)}
-      title={t('room.sound')}
-      type="button"
-    >
-      <svg
-        aria-hidden="true"
-        className="size-6"
-        fill="none"
-        stroke="currentColor"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        strokeWidth="2"
-        viewBox="0 0 24 24"
-      >
-        <path d="M4 9h4l5-4v14l-5-4H4z" />
-        {off ? (
-          <path d="M16 9l5 6M21 9l-5 6" />
-        ) : (
-          <path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" />
-        )}
-      </svg>
-    </button>
   );
 }
