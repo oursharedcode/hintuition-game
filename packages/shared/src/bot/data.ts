@@ -101,7 +101,8 @@ export function similarity(data: BotData, a: number, b: number): number {
 
 /**
  * Plural endings, each with what stands in its place, tried in this order: "pies" must become
- * "pie", not "pi". The other languages get theirs with their data (T-7.3).
+ * "pie", not "pi". Russian needs none: its data holds the common forms of a word, each as a word
+ * that the bots understand (T-7.3). The other languages get theirs with their data.
  */
 const ENDINGS: Record<string, readonly (readonly [string, string])[]> = {
   en: [
@@ -127,13 +128,23 @@ export function formsOf(lang: string, word: string): string[] {
 }
 
 /**
+ * A letter that people type in two ways, where the word data may have one of them: Russian ё is
+ * mostly typed as е. `normalizeWord` would not do here: it takes й for и as well, and the data
+ * keeps that letter.
+ */
+const SPELLINGS: Record<string, readonly [RegExp, string]> = { ru: [/ё/gu, 'е'] };
+
+/**
  * The id of a word as a person typed it, or undefined when the bots do not know it (BOTS §4,
  * HN-BOT-7). Only another way to write the same word is accepted: capitals, accents, hyphens and
  * apostrophes, then a plural. There is no wider search: "interstellar" is not "international".
  */
 export function findWord(data: BotData, typed: string): number | undefined {
   const word = typed.normalize('NFKC').trim();
-  for (const form of [word, word.toLowerCase(), ...formsOf(data.lang, word)]) {
+  const small = word.toLowerCase();
+  const spelling = SPELLINGS[data.lang];
+  const other = spelling ? [small.replace(...spelling)] : [];
+  for (const form of [word, small, ...other, ...formsOf(data.lang, word)]) {
     const id = data.ids.get(form);
     if (id !== undefined) return id;
   }

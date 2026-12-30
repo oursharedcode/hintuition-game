@@ -1,0 +1,20 @@
+{
+  "language": "ru",
+  "words": 44526,
+  "unsaid": 32389,
+  "names": 1377,
+  "cards": 520,
+  "dimension": 128,
+  "neighbours": 1500,
+  "sources": {
+    "fastText": "cc.ru.300.vec.gz (2019-01-18), the first 200,000 rows and 14 later words",
+    "LDNOOBW": "file ru, commit 4638b97 (2020-07-13)",
+    "OpenCorpora": "dictionary 0.92, revision 417150, through pymorphy3 2.0.6"
+  },
+  "sha256": {
+    "vocab.txt": "8af14e217d50fa41ca7afba0472322da5d53ce18e536e8adb46dfb36d4ebdaca",
+    "unsaid.txt": "477c10c415a5715879e02c710eab7e337d88a4322a5dfa25699ca40ef816f7db",
+    "vectors.i8": "03ddf9cb6c6bfda44e4bdd69c91c52d0d98ac31edb44cd9963b33cd1cd932bfe",
+    "neighbours.bin": "657a1a173a1839bd2629d999db8f2bd9d741c971fac6a69c8f8d7e93bf6e3de2"
+  }
+}

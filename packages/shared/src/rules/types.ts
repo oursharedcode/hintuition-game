@@ -43,7 +43,7 @@ export const WORD_LANGS = [
  * The word languages with bots (HN-I18N-4): those whose own bot data has passed the quality gate
  * (HN-BOT-9). In the others a room is for people only.
  */
-export const BOT_LANGS: readonly WordLang[] = ['en'];
+export const BOT_LANGS: readonly WordLang[] = ['en', 'ru'];
 
 /** The groups of words a board can be dealt from (HN-PLAY-9, D-28); the 14th is D-29's. */
 export const THEMES = [

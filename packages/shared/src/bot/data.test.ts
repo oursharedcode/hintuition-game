@@ -144,6 +144,17 @@ describe('findWord', () => {
     expect(found('Essen', DE)).toBe('Essen');
   });
 
+  it('finds a Russian word typed with Ё where the data has Е', () => {
+    const RU = words('елка чёрт черт музей', 'ru');
+    expect(found('ёлка', RU)).toBe('елка');
+    expect(found('Ёлка', RU)).toBe('елка');
+    expect(found('чёрт', RU)).toBe('чёрт');
+    expect(found('черт', RU)).toBe('черт');
+    // Й stays the letter it is: the game compares it as И, and the data does not.
+    expect(found('музей', RU)).toBe('музей');
+    expect(found('музеи', RU)).toBeUndefined();
+  });
+
   it('strips no ending in a language whose endings are not written yet', () => {
     expect(found('Hunds', words('Hund', 'de'))).toBeUndefined();
   });

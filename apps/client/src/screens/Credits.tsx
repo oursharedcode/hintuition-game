@@ -62,6 +62,13 @@ const DATA = [
     text: 'https://wordnet.princeton.edu/license-and-commercial-use',
     owner: '© 2006 Princeton University',
   },
+  // It tells the forms of a Russian word apart, for the bots' Russian data (T-7.3).
+  {
+    name: 'OpenCorpora dictionary',
+    licence: 'CC BY-SA 3.0',
+    text: `${CC}/licenses/by-sa/3.0/`,
+    owner: 'OpenCorpora, opencorpora.org',
+  },
 ];
 
 /** The whistle and the fireworks of Christmas 2026 (net/christmasSound.ts); the voices are the

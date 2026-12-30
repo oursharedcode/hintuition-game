@@ -149,7 +149,7 @@
       "team-full": "That team already has five Guessers.",
       "bot-guesser": "A bot is guessing for that team.",
       "human-guessers": "People are guessing for that team.",
-      "no-bots": "Bots play only in English for now.",
+      "no-bots": "For now, bots play only in these languages: {{langs}}",
       "not-host": "Only the host can do that.",
       "game-running": "The game is already running.",
       "no-such-player": "That player has left.",

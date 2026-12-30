@@ -116,9 +116,13 @@ test.describe('in a Russian browser', () => {
     await expect(page.getByLabel(ru.home.name)).toBeVisible();
   });
 
-  test('a Russian host’s room starts with the Russian words; only an unchecked list is marked beta', async ({
+  test('a Russian host’s room starts with the Russian words, which the bots understand and say; only an unchecked list is marked beta', async ({
     page,
   }) => {
+    // The bots take their time, as people do (HN-BOT-5).
+    test.setTimeout(300_000);
+    const leaks: string[] = [];
+    const game = followGame(page, 'the Russian host', leaks);
     await page.goto('./');
     await page.getByLabel(ru.home.name).fill('Аня');
     await page.getByRole('button', { name: ru.home.create }).click();
@@ -127,18 +131,64 @@ test.describe('in a Russian browser', () => {
     await expect(words).toHaveValue('ru');
     await expect(words.locator('option:checked')).toHaveText('Русский');
     await expect(improve).toHaveCount(0);
+    // Bots play with Russian words (T-7.3): each empty seat offers one.
+    const addBot = page.getByRole('button', { name: ru.lobby.addBot });
+    const noBots = page.getByTestId('no-bots');
+    await expect(addBot).toHaveCount(4);
+    await expect(noBots).toHaveCount(0);
     await words.selectOption('uk');
     await expect(words.locator('option:checked')).toHaveText(`Українська (${ru.lobby.beta})`);
     await expect(improve).toBeVisible();
 
-    // Bots have English words alone so far: the host is told so, and then no seat offers a bot.
-    const addBot = page.getByRole('button', { name: ru.lobby.addBot });
-    const noBots = page.getByTestId('no-bots');
-    await expect(noBots).toHaveText(ru.lobby.error['no-bots']);
+    // Ukrainian words have no bots so far: the host is told which words have, and then no seat
+    // offers a bot.
+    await expect(noBots).toHaveText(
+      ru.lobby.error['no-bots'].replace('{{langs}}', 'English, Русский'),
+    );
     await expect(addBot).toHaveCount(0);
     await words.selectOption('en');
     await expect(addBot).toHaveCount(4);
     await expect(noBots).toHaveCount(0);
+
+    // A game with Russian words and three bots (T-7.3), in this room: one run of these tests may
+    // open ten rooms (HN-NET-4).
+    await words.selectOption('ru');
+    await page.getByRole('button', { name: ru.lobby.sit.blue.hinter }).click();
+    for (let left = 3; left > 0; left--) {
+      await addBot.first().click();
+      await expect(addBot).toHaveCount(left - 1);
+    }
+    await page.getByRole('button', { name: ru.lobby.start, exact: true }).click();
+    await expect(page.getByTestId('card')).toHaveCount(20);
+    const cards = (await page.getByTestId('card').allInnerTexts()).flatMap(
+      (text) => text.toLowerCase().match(/[а-яё]+/gu) ?? [],
+    );
+    expect(cards.length).toBeGreaterThanOrEqual(20);
+
+    // When the bots' team is first, it plays its turn before the Hinter gets theirs.
+    const word = page.getByTestId('hint-word');
+    await expect(word).toBeVisible({ timeout: 60_000 });
+    const send = page.getByRole('button', { name: ru.game.send, exact: true });
+    // The bot does not know a row of keys, and it knows a word in a form that is not its plain one.
+    await word.fill('йцукенг');
+    await send.click();
+    await expect(page.getByRole('alert')).toHaveText(ru.game.unknownWord);
+    const known = ['красивые', 'большого', 'вкусная'].find((hint) =>
+      cards.every((card) => !hint.includes(card) && !card.includes(hint)),
+    )!;
+    await word.fill(known);
+    await send.click();
+    await expect(page.getByTestId('phone-log')).toContainText(known, { ignoreCase: true });
+    await expect(page.getByRole('alert')).toHaveCount(0);
+
+    // The other team's bot gives its hints in Russian.
+    await expect
+      .poll(() => (game()?.log ?? []).filter((hint) => hint.team === 'orange').map((h) => h.word), {
+        message: 'a hint of the other team’s bot',
+        timeout: 150_000,
+      })
+      .toContainEqual(expect.stringMatching(/^[а-яё-]+$/iu));
+    expect(leaks).toEqual([]);
   });
 });
 

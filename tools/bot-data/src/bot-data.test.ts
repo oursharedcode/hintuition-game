@@ -14,7 +14,8 @@ const LANGS = readdirSync(DATA, { withFileTypes: true })
   .map((entry) => entry.name as keyof typeof WORD_LISTS);
 const AGAIN = 'the data is out of date: run tools/bot-data/build.py again';
 
-// The closest card to some of the names. A name with the numbers of another word would show here.
+// The closest card to some of the names, of the cards that the name may be a hint for. A name with
+// the numbers of another word would show here.
 const MEANT: Partial<Record<keyof typeof WORD_LISTS, Record<string, string>>> = {
   en: {
     texas: 'cowboy',
@@ -24,6 +25,21 @@ const MEANT: Partial<Record<keyof typeof WORD_LISTS, Record<string, string>>> = 
     mozart: 'violin',
     dracula: 'vampire',
     pinocchio: 'puppet',
+  },
+  // сахара is also "of sugar", and no hint for САХАР, which it holds. The last three are close to
+  // a card that is spelt as a form of another word, and takes its numbers from words of its own
+  // ("like" in the list): пила is also "she drank".
+  ru: {
+    титаник: 'айсберг',
+    сахара: 'пустыня',
+    дракула: 'вампир',
+    гагарин: 'космонавт',
+    пушкин: 'поэт',
+    байкал: 'озеро',
+    золушка: 'принцесса',
+    пилить: 'пила',
+    баночка: 'банка',
+    полочка: 'полка',
   },
 };
 
@@ -67,11 +83,18 @@ describe.each(LANGS)('the bot data for %s', (lang) => {
     const does = (word: string) => (unsaid.has(word) ? 'hear' : all.has(word) ? 'say' : 'drop');
     const names: string[] = [];
     for (const group of file.split('\n\n').slice(1)) {
-      const [title, ...rows] = group.split('\n');
+      // A line that starts with # is a note.
+      const [title, ...rows] = group.split('\n').filter((line) => !line.startsWith('#'));
       const words = rows.join(' ').trim().split(/\s+/);
       const decision = title.split(':')[0];
       if (decision === 'name') {
         names.push(...words.map((word) => word.toLowerCase()));
+      } else if (decision === 'like') {
+        // The card that starts a row takes its numbers from the rest of the row. It is a card as
+        // any other: a bot says it.
+        const cards = rows.map((row) => row.trim().split(/\s+/)[0]);
+        expect(cards.filter((card) => !WORD_LISTS[lang].words.includes(card))).toEqual([]);
+        expect(cards.filter((card) => does(card) !== 'say')).toEqual([]);
       } else {
         const wrong = words.filter((word) => does(word) !== decision);
         expect(wrong, `${title}: ${AGAIN}`).toEqual([]);
@@ -87,7 +110,9 @@ describe.each(LANGS)('the bot data for %s', (lang) => {
       const own = vectors.subarray(from, from + dimension);
       const dot = (card: number) =>
         own.reduce((sum, x, i) => sum + x * vectors[card * dimension + i], 0);
-      return vocab[[...cardIds].sort((a, b) => dot(b) - dot(a))[0]];
+      // No hint may hold a card (HN-PLAY-5).
+      const cards = [...cardIds].filter((card) => !name.includes(vocab[card]));
+      return vocab[cards.sort((a, b) => dot(b) - dot(a))[0]];
     };
     const meant = MEANT[lang] ?? {};
     const heard = Object.keys(meant).map((name) => [name, closest(name)]);

@@ -2,15 +2,24 @@
 //
 // What a review sheet says (T-7.7, D-14): one PDF for each word language but English, for a native
 // speaker to check. Three parts: how to do it, the words beside their English, and the interface
-// texts beside theirs. Nobody has to type in the PDF: every row has a number, and the reviewer
-// sends back numbers and better words. All of it is read from the game's own files, so a sheet
-// made again always shows what the game shows now. This file writes each sheet as a web page, and
-// `make.ts` prints it.
+// texts beside theirs. A language whose bots have their words gets a fourth: hints of the bots
+// (T-7.3). Nobody has to type in the PDF: every row has a number, and the reviewer sends back
+// numbers and better words. All of it is read from the game's own files, so a sheet made again
+// always shows what the game shows now. This file writes each sheet as a web page, and `make.ts`
+// prints it.
 
 import { readFileSync } from 'node:fs';
 import { langTag, letterCount, UI_LANGS, WORD_LANGS, type WordLang } from '@hintuition/shared';
 import { wordList } from '../../../apps/worker/src/words/index.ts';
 import { readEntries } from '../../../apps/worker/src/words/translated.ts';
+import {
+  botLangs,
+  readBotData,
+  sidesAt,
+  simulate,
+  type Sample,
+  type SimLang,
+} from '../../sim/src/sim.ts';
 
 const WORDS_DIR = new URL('../../../apps/worker/src/words/', import.meta.url);
 const TEXTS_DIR = new URL('../../../apps/client/src/i18n/', import.meta.url);
@@ -76,6 +85,35 @@ export function textRows(lang: WordLang): TextRow[] {
   });
 }
 
+/** How many hints of the bots a reviewer rates (BOTS §6). */
+const HINTS = 30;
+const hints = new Map<WordLang, Sample[]>();
+
+/**
+ * Hints that a language's bots gave in games against each other, for the reviewer to rate (T-7.3).
+ * None for a language whose bots have no words yet. They are the ones that
+ * `npm run bot:sim -- --lang ru --level normal --games 100 --board 4x5 --seed 1 --samples 30` prints.
+ */
+export function hintRows(lang: WordLang): Sample[] {
+  if (!hints.has(lang)) {
+    const played = botLangs().some((code) => code === lang)
+      ? simulate({
+          lang: lang as SimLang,
+          data: readBotData(lang as SimLang),
+          sides: sidesAt('normal'),
+          board: '4x5',
+          themes: [],
+          difficulty: 'normal',
+          games: 100,
+          seed: 1,
+          samples: HINTS,
+        })
+      : null;
+    hints.set(lang, played?.samples ?? []);
+  }
+  return hints.get(lang)!;
+}
+
 const escape = (value: string): string =>
   value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
@@ -90,7 +128,7 @@ const table = (id: string, lang: WordLang, heads: string[], rows: string[]): str
 ${rows.map((row) => `<tr>${row}</tr>`).join('\n')}
 </tbody></table>`;
 
-/** The number a reviewer names a row by: `17` for a word, `T17` for an interface text. */
+/** The number a reviewer names a row by: `17` for a word, `T17` for a text, `B17` for a hint. */
 const number = (value: string): string => `<th scope="row">${value}</th>`;
 
 const list = (tag: 'ol' | 'ul', items: string[]): string =>
@@ -116,7 +154,10 @@ const STYLE = `
   #words { font-size: 10.5pt; }
   #words :is(th, td) { padding-inline: 3pt; }
   #words td:last-child { white-space: nowrap; }
-  #texts { font-size: 9.5pt; line-height: 1.25; }
+  #texts, #hints { font-size: 9.5pt; line-height: 1.25; }
+  #hints td:nth-child(2) { white-space: nowrap; font-weight: 600; }
+  /* A card it was meant for is never cut in two. */
+  #hints td:nth-child(3) { overflow-wrap: normal; }
   small { display: block; font-size: 6.5pt; color: #1F2937B3; }
 `;
 
@@ -126,6 +167,7 @@ export function reviewPage(lang: WordLang): string {
   const uiLangs = uiLangsOf(lang);
   const words = wordRows(lang);
   const texts = textRows(lang);
+  const botHints = hintRows(lang);
   const lengths = wordList(lang).words.map(letterCount);
   const title = `Hintuition: ${name} review`;
   return `<!doctype html>
@@ -151,6 +193,11 @@ ${list('ul', [
 ])}
 <h2>If you have more time (optional)</h2>
 <p>After the words come the buttons and messages of the game, numbered from T1. Check them in the same way. Leave codes such as {{name}} as they are: the game puts a name or a number there. The small print only says where in the game a text belongs.</p>
+${
+  botHints.length > 0
+    ? `<p>Last come ${botHints.length} hints that the computer players of the game gave, numbered from B1. A hint is one word and a number: how many cards it is meant for. Beside it are those cards, and the other cards that lay on the table. Say if a hint is good, weak or wrong for its cards: “B7: wrong”.</p>`
+    : ''
+}
 <h2 class="part">Words</h2>
 <div class="columns" dir="${RTL.includes(lang) ? 'rtl' : 'ltr'}">
 ${table(
@@ -175,6 +222,25 @@ ${table(
       local.map((value, j) => cell(value, langTag(uiLangs[j]!.code))).join(''),
   ),
 )}
+${
+  botHints.length > 0
+    ? `<h2 class="part">Hints of the computer players (optional)</h2>
+${table(
+  'hints',
+  lang,
+  ['No.', 'Hint', 'Meant for', 'Other cards on the table'],
+  botHints.map((hint, i) => {
+    const others = [...hint.own, ...hint.other, ...hint.neutral, ...hint.trap];
+    return (
+      number(`B${i + 1}`) +
+      cell(`${hint.word} ${hint.count}`, langTag(lang)) +
+      cell(hint.meant.join(', '), langTag(lang)) +
+      cell(others.filter((card) => !hint.meant.includes(card)).join(', '), langTag(lang))
+    );
+  }),
+)}`
+    : ''
+}
 </body></html>
 `;
 }

@@ -7,7 +7,7 @@
 
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { BOT_LANGS, checkLineup, TEAMS } from '@hintuition/shared';
+import { BOT_LANGS, checkLineup, TEAMS, wordLangName } from '@hintuition/shared';
 import type { ClientMessage } from '@hintuition/shared';
 import { JoinBox } from '../components/JoinBox.tsx';
 import { PlayerControls } from '../components/PlayerControls.tsx';
@@ -20,7 +20,7 @@ import { TeamColumn } from '../components/TeamColumn.tsx';
 import { TvSteps } from '../components/TvSteps.tsx';
 import { WordLangPicker } from '../components/WordLangPicker.tsx';
 import { WordListLink } from '../components/WordListLink.tsx';
-import { setLanguage } from '../i18n/index.ts';
+import { listOf, setLanguage } from '../i18n/index.ts';
 import { guestLanguage } from '../i18n/languages.ts';
 import { roomSocketUrl } from '../net/api.ts';
 import { countStep, peopleWithBots } from '../net/count.ts';
@@ -147,8 +147,10 @@ export function Lobby({ session, name, onLeave }: Props) {
     );
   }
 
+  // The one text that names the bots' languages lists them, each in itself.
+  const langs = listOf(BOT_LANGS.map(wordLangName));
   const refusalText = (code: string) =>
-    isLobbyError(code) ? t(`lobby.error.${code}`) : t('api.other', { code });
+    isLobbyError(code) ? t(`lobby.error.${code}`, { langs }) : t('api.other', { code });
 
   const isHost = room?.hostPlayerId === session.playerId;
   const problem = room ? checkLineup(room.seats) : null;
@@ -197,7 +199,7 @@ export function Lobby({ session, name, onLeave }: Props) {
           </div>
           {/* Why the empty seats offer no bot, and why the bots left when the words changed. */}
           {isHost && problem && !BOT_LANGS.includes(room.settings.lang) && (
-            <p data-testid="no-bots">{t('lobby.error.no-bots')}</p>
+            <p data-testid="no-bots">{t('lobby.error.no-bots', { langs })}</p>
           )}
 
           {waiting.length > 0 && (

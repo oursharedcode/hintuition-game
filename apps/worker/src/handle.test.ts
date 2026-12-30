@@ -184,8 +184,9 @@ describe('practice with bots (HN-ROOM-4)', () => {
   );
 
   it('never starts where the lobby would refuse it', () => {
-    const russian = newRoom('BCDFG', HOST, 'Ana', 'h-host', 1000, 'ru').room;
-    const start = () => startPractice(russian, { role: 'hinter', level: 'easy' }, ctx());
+    // French words have no bots yet.
+    const french = newRoom('BCDFG', HOST, 'Ana', 'h-host', 1000, 'fr').room;
+    const start = () => startPractice(french, { role: 'hinter', level: 'easy' }, ctx());
     expect(start).toThrow('addBot');
   });
 });
@@ -509,11 +510,14 @@ describe('a seat left for 60 s (HN-ROOM-6)', () => {
     // The next game starts with the bot in the seat.
     expect(seatOfPlayer(send(room, HOST, { t: 'start' }), other.guesser)!.byBot).toBe(true);
 
+    // Russian words have bots too (T-7.3), and French ones have none yet.
     const russian = send(room, HOST, { t: 'settings', settings: { lang: 'ru' } });
-    const seat = seatOfPlayer(russian, other.guesser)!;
+    expect(seatOfPlayer(russian, other.guesser)).toMatchObject({ away: true, byBot: true });
+    const french = send(room, HOST, { t: 'settings', settings: { lang: 'fr' } });
+    const seat = seatOfPlayer(french, other.guesser)!;
     expect(seat).toMatchObject({ away: true });
     expect(seat).not.toHaveProperty('byBot');
-    expect(russian.seats).toHaveLength(4);
+    expect(french.seats).toHaveLength(4);
   });
 
   it('can be the old host’s, once someone else is host', () => {

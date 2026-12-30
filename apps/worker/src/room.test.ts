@@ -33,6 +33,7 @@ import { hmacHex, randomToken } from './hash.ts';
 import { OPENINGS_PER_MINUTE, WRONG_CODES_PER_MINUTE } from './openings.ts';
 import { RoomDO } from './room.ts';
 import { ROOM_LIMIT } from './window.ts';
+import { WORD_LISTS } from './words/index.ts';
 
 const BASE = 'https://api.test';
 /** The site's: these tests run with the allow-list that goes live (wrangler.jsonc). */
@@ -709,8 +710,8 @@ describe('bots (BOTS §5)', () => {
   });
 
   it('fill a practice room, whose game waits for its one player (HN-ROOM-4)', async () => {
-    // A Russian interface: its words have no bots, so the room has English ones.
-    const created = await createRoom('ru', { role: 'guesser', level: 'easy' });
+    // A French interface: its words have no bots, so the room has English ones.
+    const created = await createRoom('fr', { role: 'guesser', level: 'easy' });
     const { code } = created;
     const { stored, alarm } = await storedRoom(code);
     const { room } = stored!;
@@ -731,6 +732,24 @@ describe('bots (BOTS §5)', () => {
     expect((await storedRoom(code)).stored!.botMoveAt).toBeGreaterThan(Date.now());
     await moveBot(code);
     await player.view((r) => r.game!.phase === 'guess', 'the hint');
+    expectNoLeak(player);
+  });
+
+  it('play with Russian words in a practice room of a Russian interface (T-7.3)', async () => {
+    const created = await createRoom('ru', { role: 'guesser', level: 'normal' });
+    const { code } = created;
+    const { room } = (await storedRoom(code)).stored!;
+    expect(room.settings).toMatchObject({ lang: 'ru', botLevel: 'normal' });
+    expect(room.game!.words.every((word) => WORD_LISTS.ru.words.includes(word))).toBe(true);
+
+    // The bot Hinter reads the Russian word data and gives a hint in Russian letters.
+    const player = await join(code, created);
+    await player.view((r) => r.game?.phase === 'hint', 'the game');
+    await moveBot(code);
+    const state = await player.view((r) => r.game!.phase === 'guess', 'the hint');
+    const hint = state.game!.log.at(-1)!;
+    expect(hint.word).toMatch(/^[а-яё-]+$/u);
+    expect(state.game!.words).not.toContain(hint.word);
     expectNoLeak(player);
   });
 
